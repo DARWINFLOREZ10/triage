@@ -14,10 +14,10 @@ def alert(app):
             session,
             source="monitor",
             external_id="a-1",
-            title="Cola atascada",
+            title="Stuck queue",
             description="",
             severity=Severity.HIGH,
-            service="correo-worker",
+            service="email-worker",
         )[0]
 
 
@@ -84,7 +84,7 @@ def test_approving_twice_executes_once(app, client, operator, proposal, queue):
             app.state.session_factory, queued, lambda a, t: executions.append((a, t)) or "hecho"
         )
 
-    assert executions == [("restart_workers", "correo-worker")]
+    assert executions == [("restart_workers", "email-worker")]
     assert state(app, investigation).status == "executed"
     assert decide(client, investigation).status_code == 409
 
@@ -128,13 +128,13 @@ def test_failed_execution_is_recorded_and_not_repeated(app, client, operator, pr
     decide(client, investigation)
 
     def broken(action, target):
-        raise RuntimeError("detalle interno")
+        raise RuntimeError("internal detail")
 
     execution_service.run(app.state.session_factory, investigation, broken)
     execution_service.run(app.state.session_factory, investigation)
 
     result = state(app, investigation)
-    assert (result.status, result.execution_result) == ("execution_failed", "La acción falló")
+    assert (result.status, result.execution_result) == ("execution_failed", "The action failed")
 
 
 def test_alert_with_an_open_proposal_is_not_investigated_again(app, alert, proposal):

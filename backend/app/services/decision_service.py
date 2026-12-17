@@ -37,7 +37,7 @@ def approve(
 ) -> Investigation:
     investigation = _lock(session, investigation_id)
     _check_permission(session, investigation, user)
-    # Repetir una aprobación solo vuelve a encolar; la ejecución no se duplica.
+    # Approving again only re-queues; execution is not duplicated.
     if investigation.status != InvestigationStatus.APPROVED:
         _require_pending(session, investigation, ttl_minutes)
         _record(investigation, InvestigationStatus.APPROVED, user, note)
@@ -58,7 +58,7 @@ def reject(
 
 
 def _lock(session: Session, investigation_id: UUID) -> Investigation:
-    # El bloqueo hace que dos decisiones simultáneas se atiendan una tras otra.
+    # The lock makes two simultaneous decisions run one after the other.
     investigation = investigation_repository.get(session, investigation_id, lock=True)
     if investigation is None:
         raise NotFound
@@ -89,5 +89,5 @@ def _record(
     investigation.status = status
     investigation.decided_by = user.id
     investigation.decided_at = datetime.now(UTC)
-    # Los comentarios se ven en la API: un visitante anónimo no puede dejar texto.
+    # Notes are visible through the API: an anonymous visitor cannot leave text.
     investigation.decision_note = None if user.role == Role.GUEST else note or None

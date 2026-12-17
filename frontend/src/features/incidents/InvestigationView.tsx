@@ -36,7 +36,7 @@ export function InvestigationView({ alert, investigation, user, onChange }: Prop
 
       {investigation.steps.length > 0 && (
         <section>
-          <h3>Qué hizo el agente</h3>
+          <h3>What the agent did</h3>
           <ol className="steps">
             {investigation.steps.map((step, index) => (
               <li key={index}>{describeStep(step)}</li>
@@ -52,29 +52,29 @@ export function InvestigationView({ alert, investigation, user, onChange }: Prop
           </h3>
           <p>{investigation.reason}</p>
           <p className="small muted">
-            Fuentes: {investigation.sources.map((s) => `[${s.number}] ${s.filename}`).join(", ")}
+            Sources: {investigation.sources.map((s) => `[${s.number}] ${s.filename}`).join(", ")}
           </p>
 
           {investigation.status === "proposed" &&
             (notFromDemo ? (
-              <p className="muted">Como invitado solo puedes decidir sobre incidentes simulados.</p>
+              <p className="muted">As a guest you can only decide on simulated incidents.</p>
             ) : needsAdmin ? (
-              <p className="muted">Esta acción solo la puede aprobar un administrador.</p>
+              <p className="muted">Only an administrator can approve this action.</p>
             ) : (
               <>
                 {user.role !== "guest" && (
                   <input
                     value={note}
                     onChange={(event) => setNote(event.target.value)}
-                    placeholder="Comentario (opcional)"
+                    placeholder="Note (optional)"
                     maxLength={500}
                   />
                 )}
                 <div className="row">
                   <button className="primary" onClick={() => void decide("approve")}>
-                    Aprobar
+                    Approve
                   </button>
-                  <button onClick={() => void decide("reject")}>Rechazar</button>
+                  <button onClick={() => void decide("reject")}>Reject</button>
                 </div>
               </>
             ))}

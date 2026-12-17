@@ -40,7 +40,7 @@ def run_with_retries(
     except PermanentLLMError as error:
         mark_failed(session_factory(), identifier, str(error))
     except Exception:
-        mark_failed(session_factory(), identifier, "Error interno")
+        mark_failed(session_factory(), identifier, "Internal error")
         raise
 
 
@@ -63,5 +63,5 @@ def investigate_alert(task, investigation_id: str) -> None:
 
 @shared_task(name=EXECUTE_ACTION)
 def execute_action(investigation_id: str) -> None:
-    # Sin reintentos: repetir una acción es peor que dejarla marcada como fallida.
+    # No retries: repeating an action is worse than leaving it marked as failed.
     execution_service.run(session_factory(), UUID(investigation_id))

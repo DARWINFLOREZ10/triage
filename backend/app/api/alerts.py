@@ -24,7 +24,7 @@ def list_alerts(
 def find_alert(alert_id: UUID, db: DbDep) -> Alert:
     alert = alert_repository.get(db, alert_id)
     if alert is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Alerta no encontrada")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Alert not found")
     return alert
 
 
@@ -55,5 +55,5 @@ def investigate(alert: FoundAlert, request: Request, db: DbDep, settings: Settin
         )
     except investigation_service.DailyLimitReached:
         raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS, "Se alcanzó el límite diario de investigaciones"
+            status.HTTP_429_TOO_MANY_REQUESTS, "The daily investigation limit was reached"
         )

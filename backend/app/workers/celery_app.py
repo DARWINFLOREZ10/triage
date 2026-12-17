@@ -10,10 +10,10 @@ EXECUTE_ACTION = "actions.execute"
 def create_celery(settings: Settings) -> Celery:
     celery = Celery(broker=settings.redis_url)
     celery.conf.update(
-        # Las tareas se importan por módulo para que existan en cada proceso hijo.
+        # Tasks are imported by module so they exist in every child process.
         imports=("app.workers.tasks",),
         task_ignore_result=True,
-        # La tarea se confirma al terminar: si el proceso muere, se vuelve a entregar.
+        # Tasks are acknowledged when done: if the process dies, they are delivered again.
         task_acks_late=True,
         task_reject_on_worker_lost=True,
         worker_prefetch_multiplier=1,

@@ -18,10 +18,10 @@ export function onSessionExpired(listener: () => void) {
 export async function send(path: string, init: RequestInit = {}): Promise<Response> {
   const response = await fetch(`/api${path}`, init);
   if (!response.ok) {
-    // En /auth un 401 significa "sin sesión" o "clave incorrecta", no sesión caducada.
+    // Under /auth a 401 means "not signed in" or "wrong password", not an expired session.
     if (response.status === 401 && !path.startsWith("/auth/")) sessionExpired();
     const body = await response.json().catch(() => null);
-    const detail = typeof body?.detail === "string" ? body.detail : "Revisa los datos enviados";
+    const detail = typeof body?.detail === "string" ? body.detail : "Check the data you sent";
     throw new ApiError(response.status, detail);
   }
   return response;
@@ -41,6 +41,6 @@ export async function post<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export function messageOf(error: unknown): string {
-  if (error instanceof InterruptedStream) return "La respuesta se interrumpió. Vuelve a preguntar.";
-  return error instanceof ApiError ? error.message : "No se pudo conectar con el servidor";
+  if (error instanceof InterruptedStream) return "The answer was cut off. Ask again.";
+  return error instanceof ApiError ? error.message : "Could not connect to the server";
 }

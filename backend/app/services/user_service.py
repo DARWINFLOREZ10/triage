@@ -15,7 +15,7 @@ def normalize_email(email: str) -> str:
 
 def create_user(session: Session, email: str, password: str, role: Role) -> User:
     if role == Role.GUEST:
-        raise ValueError("Los invitados se crean con guest_service")
+        raise ValueError("Guests are created with guest_service")
     user = User(email=normalize_email(email), password_hash=hash_password(password), role=role)
     session.add(user)
     try:

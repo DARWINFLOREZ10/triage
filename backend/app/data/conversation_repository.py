@@ -24,7 +24,7 @@ def list_for_user(session: Session, user_id: UUID, limit: int) -> list[Conversat
 
 
 def list_messages(session: Session, conversation_id: UUID, limit: int) -> list[Message]:
-    """Los más recientes, en orden cronológico."""
+    """The most recent ones, in chronological order."""
     query = (
         select(Message)
         .where(Message.conversation_id == conversation_id)

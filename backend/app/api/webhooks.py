@@ -22,20 +22,20 @@ router = APIRouter(prefix="/webhooks", tags=["webhooks"])
 async def read_signed_alert(request: Request, settings: SettingsDep) -> AlertIn:
     limiter = AttemptLimiter(request.app.state.redis, settings.alerts_per_minute, 60)
     if not limiter.allow(f"webhook:{client_ip(request)}"):
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Demasiadas peticiones")
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many requests")
 
     secret = settings.alert_webhook_secret.get_secret_value()
     if len(secret) < 32:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Las alertas no están activas")
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Alerts are not enabled")
 
     length = request.headers.get("content-length", "")
     if not length.isdecimal():
-        raise HTTPException(status.HTTP_411_LENGTH_REQUIRED, "Falta Content-Length")
+        raise HTTPException(status.HTTP_411_LENGTH_REQUIRED, "Content-Length is required")
     if int(length) > MAX_BODY_BYTES:
-        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "La alerta es demasiado grande")
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "The alert is too large")
     body = await request.body()
 
-    # La firma se comprueba antes de interpretar el contenido.
+    # The signature is checked before the content is parsed.
     if not signatures.is_valid(
         secret,
         request.headers.get("x-timestamp", ""),
@@ -43,7 +43,7 @@ async def read_signed_alert(request: Request, settings: SettingsDep) -> AlertIn:
         request.headers.get("x-signature", ""),
         settings.alert_signature_tolerance_seconds,
     ):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Firma no válida")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid signature")
 
     try:
         return AlertIn.model_validate_json(body)
@@ -69,6 +69,6 @@ def receive_alert(
             settings.investigations_per_day, settings.proposal_ttl_minutes,
         )
     except (investigation_service.DailyLimitReached, OperationalError):
-        # La alerta queda guardada y se puede investigar más tarde.
-        logger.warning("Alerta %s recibida sin investigar", alert.id)
+        # The alert is stored and can be investigated later.
+        logger.warning("Alert %s received but not investigated", alert.id)
     return alert

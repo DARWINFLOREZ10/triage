@@ -23,7 +23,7 @@ class GeminiAgentSession:
             system_instruction=system,
             temperature=0.1,
             tools=[types.Tool(function_declarations=declarations)],
-            # Obliga a responder siempre con una herramienta; las ejecuta esta aplicación.
+            # The model must always answer with a tool; this application runs them.
             tool_config=types.ToolConfig(
                 function_calling_config=types.FunctionCallingConfig(mode="ANY")
             ),
@@ -57,7 +57,7 @@ class GeminiAgentSession:
 
         calls = response.function_calls or []
         if calls:
-            # El turno se devuelve intacto: incluye firmas que el modelo exige recibir.
+            # The turn is sent back untouched: it carries signatures the model requires.
             self.contents.append(response.candidates[0].content)
         self.pending = [ToolCall(c.name, dict(c.args or {}), c.id) for c in calls]
         return self.pending

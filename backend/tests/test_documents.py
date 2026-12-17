@@ -8,7 +8,7 @@ from app.llm.provider import PermanentLLMError, TransientLLMError
 from app.llm.fake import FakeProvider
 from app.services import ingestion_service
 
-MANUAL = ("manual.md", b"# Cola atascada\n\nReiniciar los workers.")
+MANUAL = ("manual.md", b"# Stuck queue\n\nRestart the workers.")
 
 
 @pytest.fixture
@@ -72,12 +72,12 @@ def test_temporary_failure_can_be_retried(app, client, admin, queue):
 
 def test_permanent_failure_is_recorded_and_can_be_uploaded_again(app, client, admin, queue):
     document_id = upload(client).json()["id"]
-    failing = FakeProvider(failure=PermanentLLMError("clave no válida"))
+    failing = FakeProvider(failure=PermanentLLMError("invalid key"))
 
     ingestion_service.process(app.state.session_factory, queue[0], failing)
 
     detail = client.get(f"/documents/{document_id}").json()
-    assert (detail["status"], detail["error"]) == ("failed", "clave no válida")
+    assert (detail["status"], detail["error"]) == ("failed", "invalid key")
     assert upload(client).json()["status"] == DocumentStatus.PENDING
     assert len(queue) == 2
 
@@ -101,7 +101,7 @@ def test_admin_deletes_a_document(client, admin, queue):
 
 @pytest.mark.parametrize(
     "name, content, expected",
-    [("script.exe", b"MZ", 415), ("vacio.txt", b"", 422)],
+    [("script.exe", b"MZ", 415), ("empty.txt", b"", 422)],
 )
 def test_invalid_files_are_rejected(client, admin, queue, name, content, expected):
     assert upload(client, name, content).status_code == expected

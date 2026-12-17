@@ -1,4 +1,4 @@
-"""Añade la decisión y la ejecución a las investigaciones"""
+"""Add decision and execution to investigations"""
 
 import sqlalchemy as sa
 from alembic import op

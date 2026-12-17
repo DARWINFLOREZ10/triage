@@ -14,18 +14,18 @@ router = APIRouter(
 )
 
 ERRORS = {
-    decision_service.NotFound: (status.HTTP_404_NOT_FOUND, "Investigación no encontrada"),
+    decision_service.NotFound: (status.HTTP_404_NOT_FOUND, "Investigation not found"),
     decision_service.NotAllowed: (
         status.HTTP_403_FORBIDDEN,
-        "Esta acción requiere un administrador",
+        "This action requires an administrator",
     ),
     decision_service.NotPending: (
         status.HTTP_409_CONFLICT,
-        "No hay ninguna propuesta pendiente de decisión",
+        "There is no proposal waiting for a decision",
     ),
     decision_service.ProposalExpired: (
         status.HTTP_409_CONFLICT,
-        "La propuesta caducó. Investiga la alerta de nuevo.",
+        "The proposal expired. Investigate the alert again.",
     ),
 }
 

@@ -22,14 +22,14 @@ def limit_questions(request: Request, user: CurrentUser, settings: SettingsDep) 
     limiter = AttemptLimiter(request.app.state.redis, settings.chat_questions_per_minute, 60)
     if not limiter.allow(f"chat:{user.id}"):
         raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS, "Demasiadas preguntas. Espera un minuto."
+            status.HTTP_429_TOO_MANY_REQUESTS, "Too many questions. Wait a minute."
         )
     if user.role == Role.GUEST:
-        # Tope compartido para que la demo no agote la cuota.
+        # Shared cap so the demo cannot use up the quota.
         daily = AttemptLimiter(request.app.state.redis, settings.guest_questions_per_day, 86400)
         if not daily.allow("chat:guests"):
             raise HTTPException(
-                status.HTTP_429_TOO_MANY_REQUESTS, "La demo alcanzó su límite de hoy."
+                status.HTTP_429_TOO_MANY_REQUESTS, "The demo reached its limit for today."
             )
 
 
@@ -42,15 +42,15 @@ def to_server_sent_events(events: Iterator[tuple[str, dict]]) -> Iterator[str]:
 def ask(
     data: Question, request: Request, user: CurrentUser, db: DbDep, settings: SettingsDep
 ):
-    """Responde por partes (Server-Sent Events) con las fuentes al final."""
+    """Streams the answer (Server-Sent Events) with the sources at the end."""
     try:
         provider = request.app.state.create_provider()
     except PermanentLLMError:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "La IA no está configurada")
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "The AI is not configured")
     try:
         turn = chat_service.start_turn(db, user.id, data.question, data.conversation_id)
     except chat_service.ConversationNotFound:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversación no encontrada")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversation not found")
 
     events = chat_service.answer(
         request.app.state.session_factory, provider, turn, settings.search_limit
@@ -70,5 +70,5 @@ def list_conversations(user: CurrentUser, db: DbDep, limit: PageSize = 50):
 @router.get("/{conversation_id}/messages", response_model=list[MessageOut])
 def list_messages(conversation_id: UUID, user: CurrentUser, db: DbDep, limit: PageSize = 100):
     if conversation_repository.get_owned(db, conversation_id, user.id) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversación no encontrada")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversation not found")
     return conversation_repository.list_messages(db, conversation_id, limit)

@@ -3,8 +3,8 @@ import { useState } from "react";
 import { useChat } from "./useChat";
 
 const EXAMPLES = [
-  "La cola de correos no para de crecer, ¿qué hago?",
-  "¿Cuándo conviene volver a la versión anterior?",
+  "The email queue keeps growing. What should I do?",
+  "When should I roll back a release?",
 ];
 
 export function ChatPage({ chat }: { chat: ReturnType<typeof useChat> }) {
@@ -32,7 +32,7 @@ export function ChatPage({ chat }: { chat: ReturnType<typeof useChat> }) {
       {chat.turns.map((turn, index) => (
         <article key={index} className="card">
           <p className="question">{turn.question}</p>
-          <p className="answer">{turn.answer || (turn.error ? "" : "Buscando en los manuales…")}</p>
+          <p className="answer">{turn.answer || (turn.error ? "" : "Searching the runbooks…")}</p>
           {turn.sources.map((source) => (
             <details key={source.number} className="small">
               <summary>
@@ -50,12 +50,12 @@ export function ChatPage({ chat }: { chat: ReturnType<typeof useChat> }) {
           className="grow"
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Pregunta sobre los manuales"
-          aria-label="Pregunta"
+          placeholder="Ask about the runbooks"
+          aria-label="Question"
           maxLength={1000}
         />
         <button className="primary" disabled={chat.busy}>
-          Preguntar
+          Ask
         </button>
       </form>
     </section>

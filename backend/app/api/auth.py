@@ -24,12 +24,12 @@ def login(
     attempt_key = f"{client_ip(request)}:{data.email.lower()}"
     if not limiter.allow(attempt_key):
         raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS, "Demasiados intentos. Intenta más tarde."
+            status.HTTP_429_TOO_MANY_REQUESTS, "Too many attempts. Try again later."
         )
 
     user = auth_service.authenticate(db, data.email, data.password)
     if user is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Correo o contraseña incorrectos")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password")
 
     limiter.reset(attempt_key)
     set_session_cookie(response, user, settings)
@@ -38,16 +38,16 @@ def login(
 
 @router.post("/guest", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def enter_as_guest(request: Request, response: Response, db: DbDep, settings: SettingsDep):
-    """Crea un usuario temporal propio para cada visitante de la demo."""
+    """Creates a separate temporary user for each demo visitor."""
     if not settings.demo_mode:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "La demo no está activa")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "The demo is not enabled")
 
     redis = request.app.state.redis
     per_ip = AttemptLimiter(redis, settings.guests_per_hour_per_ip, 3600)
     per_day = AttemptLimiter(redis, settings.guests_per_day, 86400)
     if not (per_ip.allow(f"guest:{client_ip(request)}") and per_day.allow("guest:all")):
         raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS, "La demo está muy solicitada. Intenta más tarde."
+            status.HTTP_429_TOO_MANY_REQUESTS, "The demo is busy. Try again later."
         )
 
     user = guest_service.create_guest(db, settings.guest_lifetime_hours)

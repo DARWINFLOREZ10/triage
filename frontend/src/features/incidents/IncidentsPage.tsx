@@ -28,7 +28,7 @@ export function IncidentsPage({ user, demo }: { user: User; demo: Demo }) {
     <>
       {demo.enabled && (
         <section className="card">
-          <h3>Simular un incidente</h3>
+          <h3>Simulate an incident</h3>
           <div className="row">
             {demo.scenarios.map((scenario) => (
               <button key={scenario.id} onClick={() => void simulate(scenario.id)}>
@@ -61,7 +61,7 @@ export function IncidentsPage({ user, demo }: { user: User; demo: Demo }) {
         {selected ? (
           <AlertDetail key={selected.id} alert={selected} user={user} />
         ) : (
-          <p className="muted">{alerts ? "No hay incidentes todavía." : "Cargando…"}</p>
+          <p className="muted">{alerts ? "No incidents yet." : "Loading…"}</p>
         )}
       </div>
     </>

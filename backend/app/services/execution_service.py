@@ -17,12 +17,12 @@ def run(
     investigation_id: UUID,
     execute=simulator.execute,
 ) -> None:
-    """Ejecuta una acción aprobada como máximo una vez."""
+    """Runs an approved action at most once."""
     with session_factory() as session:
         investigation = investigation_repository.get(session, investigation_id, lock=True)
         if investigation is None or investigation.status != InvestigationStatus.APPROVED:
             return
-        # Se marca antes de ejecutar: una segunda entrega ya no la encuentra aprobada.
+        # Marked before running: a second delivery no longer finds it approved.
         investigation.status = InvestigationStatus.EXECUTING
         action, target = Action(investigation.action), investigation.target
         session.commit()
@@ -31,8 +31,8 @@ def run(
         result = execute(action, target)
         status = InvestigationStatus.EXECUTED
     except Exception:
-        logger.exception("Falló la acción de la investigación %s", investigation_id)
-        result, status = "La acción falló", InvestigationStatus.EXECUTION_FAILED
+        logger.exception("The action of investigation %s failed", investigation_id)
+        result, status = "The action failed", InvestigationStatus.EXECUTION_FAILED
 
     with session_factory() as session:
         investigation = investigation_repository.get(session, investigation_id, lock=True)

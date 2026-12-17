@@ -47,7 +47,7 @@ class Document(Base):
         default=DocumentStatus.PENDING,
     )
     error: Mapped[str | None] = mapped_column(String(255))
-    # Se borra al terminar el procesamiento.
+    # Deleted once processing is done.
     content: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
     uploaded_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(
@@ -68,5 +68,5 @@ class Chunk(Base):
     text: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
     search: Mapped[str] = mapped_column(
-        TSVECTOR, Computed("to_tsvector('spanish', text)", persisted=True), deferred=True
+        TSVECTOR, Computed("to_tsvector('english', text)", persisted=True), deferred=True
     )

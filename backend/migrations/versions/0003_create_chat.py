@@ -1,4 +1,4 @@
-"""Añade búsqueda por texto, conversaciones y registro de llamadas"""
+"""Add text search, conversations and the model call log"""
 
 import sqlalchemy as sa
 from alembic import op

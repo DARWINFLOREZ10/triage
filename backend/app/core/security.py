@@ -8,8 +8,8 @@ ALGORITHM = "HS256"
 
 password_hasher = PasswordHash.recommended()
 
-# Se verifica cuando el correo no existe, para que el tiempo de respuesta no lo delate.
-DUMMY_HASH = password_hasher.hash("contraseña-inexistente")
+# Verified when the email does not exist, so response time does not give it away.
+DUMMY_HASH = password_hasher.hash("password-that-does-not-exist")
 
 
 def hash_password(password: str) -> str:

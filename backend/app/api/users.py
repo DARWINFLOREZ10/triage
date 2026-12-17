@@ -12,4 +12,4 @@ def create_user(data: UserCreate, db: DbDep):
     try:
         return user_service.create_user(db, data.email, data.password, data.role)
     except user_service.EmailAlreadyExists:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Ese correo ya está registrado")
+        raise HTTPException(status.HTTP_409_CONFLICT, "That email is already registered")

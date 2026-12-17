@@ -49,9 +49,9 @@ def get_current_user(
     user_id = read_session_token(token, settings.jwt_secret.get_secret_value())
     user = user_repository.get_by_id(db, user_id) if user_id else None
     if user is None or not user.is_active:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sesión no válida")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid session")
     if not limiter.allow(f"api:{user.id}"):
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Demasiadas peticiones")
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many requests")
     return user
 
 
@@ -60,11 +60,11 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 def require_admin(user: CurrentUser) -> User:
     if user.role is not Role.ADMIN:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "No tienes permiso")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "You do not have permission")
     return user
 
 
 def require_staff(user: CurrentUser) -> User:
     if user.role == Role.GUEST:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "No disponible para invitados")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not available to guests")
     return user

@@ -2,10 +2,10 @@ from fastapi import Request
 
 
 def client_ip(request: Request) -> str:
-    """Dirección del visitante, también detrás de un proxy.
+    """Visitor address, also behind a proxy.
 
-    Cada proxy de confianza añade una entrada al final de X-Forwarded-For. Lo que va antes
-    lo puede escribir el propio visitante, así que se cuenta desde la derecha.
+    Each trusted proxy appends one entry to X-Forwarded-For. Anything before that can be
+    written by the visitor, so entries are counted from the right.
     """
     hops = request.app.state.settings.trusted_proxy_hops
     if hops:

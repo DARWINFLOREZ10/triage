@@ -4,7 +4,7 @@ from app.data.models import Investigation, InvestigationStatus
 
 
 def expire_if_old(investigation: Investigation, ttl_minutes: int) -> bool:
-    """Una propuesta antigua puede no corresponder ya a la situación actual."""
+    """An old proposal may no longer match the current situation."""
     if investigation.status != InvestigationStatus.PROPOSED:
         return False
     if datetime.now(UTC) - investigation.proposed_at <= timedelta(minutes=ttl_minutes):

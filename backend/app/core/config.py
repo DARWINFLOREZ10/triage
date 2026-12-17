@@ -12,7 +12,7 @@ ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
-    # Producción por defecto: si falta la variable, no se expone la documentación.
+    # Production by default: if the variable is missing, the API docs stay hidden.
     app_env: Literal["development", "production"] = "production"
 
     postgres_user: str = "triage"
@@ -20,9 +20,9 @@ class Settings(BaseSettings):
     postgres_host: str = "localhost"
     postgres_port: int = 5433
     postgres_db: str = "triage"
-    # En una base remota usar "verify-full", que además comprueba el certificado.
+    # Use "verify-full" for a remote database: it also checks the certificate.
     postgres_sslmode: Literal["prefer", "require", "verify-full"] = "prefer"
-    # Proxies propios delante de la API. Con 0 se ignora X-Forwarded-For.
+    # Trusted proxies in front of the API. With 0, X-Forwarded-For is ignored.
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
     redis_url: str = "redis://localhost:6380/0"
 
@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     investigations_per_day: int = 50
     proposal_ttl_minutes: int = 30
 
-    # El acceso de invitado queda cerrado salvo que se active expresamente.
+    # Guest access stays closed unless it is explicitly enabled.
     demo_mode: bool = False
     guests_per_hour_per_ip: int = 5
     guests_per_day: int = 100

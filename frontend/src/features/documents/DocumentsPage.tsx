@@ -6,10 +6,10 @@ import { usePolling } from "../../api/usePolling";
 import { Badge, type Tone } from "../../components/Badge";
 
 const STATUS: Record<Document["status"], [string, Tone]> = {
-  pending: ["En cola", "info"],
-  processing: ["Procesando", "info"],
-  ready: ["Listo", "good"],
-  failed: ["Falló", "bad"],
+  pending: ["Queued", "info"],
+  processing: ["Processing", "info"],
+  ready: ["Ready", "good"],
+  failed: ["Failed", "bad"],
 };
 
 export function DocumentsPage({ user }: { user: User }) {
@@ -36,11 +36,11 @@ export function DocumentsPage({ user }: { user: User }) {
     <section>
       {user.role === "admin" ? (
         <label className="card">
-          Subir un manual (PDF, DOCX, TXT o Markdown, hasta 5 MB)
+          Upload a runbook (PDF, DOCX, TXT or Markdown, up to 5 MB)
           <input type="file" accept=".pdf,.docx,.txt,.md" onChange={(e) => void upload(e)} />
         </label>
       ) : (
-        <p className="muted">Estos son los manuales que consulta el agente.</p>
+        <p className="muted">These are the runbooks the agent reads.</p>
       )}
       {(error || failure) && <p className="error" role="alert">{error || failure}</p>}
 

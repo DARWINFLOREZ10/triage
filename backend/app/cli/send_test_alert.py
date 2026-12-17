@@ -9,18 +9,18 @@ URL = "http://127.0.0.1:8000/webhooks/alerts"
 
 ALERT = {
     "source": "monitor-demo",
-    "external_id": "cola-correos-001",
-    "title": "La cola de correos supera las 1000 tareas",
-    "description": "La cola sigue creciendo desde hace 10 minutos.",
+    "external_id": "email-queue-001",
+    "title": "Email queue is over 1,000 tasks",
+    "description": "The queue has been growing for 10 minutes.",
     "severity": "high",
-    "service": "correo-worker",
+    "service": "email-worker",
 }
 
 
 def main(url: str = URL) -> None:
     secret = get_settings().alert_webhook_secret.get_secret_value()
     if len(secret) < 32:
-        raise SystemExit("Falta ALERT_WEBHOOK_SECRET en .env (mínimo 32 caracteres).")
+        raise SystemExit("ALERT_WEBHOOK_SECRET is missing in .env (at least 32 characters).")
 
     body = json.dumps(ALERT).encode()
     timestamp = str(int(time()))
@@ -31,11 +31,11 @@ def main(url: str = URL) -> None:
     }
     try:
         with request.urlopen(request.Request(url, body, headers), timeout=10) as response:
-            print(response.status, "nueva" if response.status == 202 else "ya existía")
+            print(response.status, "new" if response.status == 202 else "already existed")
     except error.HTTPError as failure:
-        raise SystemExit(f"El servidor respondió {failure.code}")
+        raise SystemExit(f"The server answered {failure.code}")
     except error.URLError:
-        raise SystemExit("No hay conexión con el servidor. ¿Está en marcha?")
+        raise SystemExit("Cannot reach the server. Is it running?")
 
 
 if __name__ == "__main__":

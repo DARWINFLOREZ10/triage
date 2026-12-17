@@ -1,4 +1,4 @@
-"""Crea la tabla de usuarios"""
+"""Create the users table"""
 
 import sqlalchemy as sa
 from alembic import op

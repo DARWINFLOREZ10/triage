@@ -2,44 +2,44 @@ import type { Tone } from "../../components/Badge";
 import type { Alert, InvestigationStatus, Step } from "../../api/types";
 
 export const SEVERITY: Record<Alert["severity"], [string, Tone]> = {
-  low: ["Baja", "neutral"],
-  medium: ["Media", "info"],
-  high: ["Alta", "warn"],
-  critical: ["Crítica", "bad"],
+  low: ["Low", "neutral"],
+  medium: ["Medium", "info"],
+  high: ["High", "warn"],
+  critical: ["Critical", "bad"],
 };
 
 export const STATUS: Record<InvestigationStatus, [string, Tone]> = {
-  pending: ["En cola", "info"],
-  running: ["Investigando", "info"],
-  proposed: ["Esperando decisión", "warn"],
-  no_action: ["Sin acción respaldada", "neutral"],
-  failed: ["La investigación falló", "bad"],
-  approved: ["Aprobada", "info"],
-  rejected: ["Rechazada", "neutral"],
-  expired: ["Caducada", "neutral"],
-  executing: ["Ejecutando", "info"],
-  executed: ["Ejecutada (simulada)", "good"],
-  execution_failed: ["La ejecución falló", "bad"],
+  pending: ["Queued", "info"],
+  running: ["Investigating", "info"],
+  proposed: ["Waiting for a decision", "warn"],
+  no_action: ["No supported action", "neutral"],
+  failed: ["Investigation failed", "bad"],
+  approved: ["Approved", "info"],
+  rejected: ["Rejected", "neutral"],
+  expired: ["Expired", "neutral"],
+  executing: ["Running", "info"],
+  executed: ["Executed (simulated)", "good"],
+  execution_failed: ["Execution failed", "bad"],
 };
 
 export const ACTIONS: Record<string, string> = {
-  restart_workers: "Reiniciar los workers",
-  restart_service: "Reiniciar el servicio",
-  rollback_deploy: "Volver a la versión anterior",
-  rotate_logs: "Rotar los registros",
-  expand_disk: "Ampliar el disco",
+  restart_workers: "Restart the workers",
+  restart_service: "Restart the service",
+  rollback_deploy: "Roll back the release",
+  rotate_logs: "Rotate the logs",
+  expand_disk: "Expand the disk",
 };
 
 export const ADMIN_ONLY = ["rollback_deploy", "expand_disk"];
 
 export function describeStep({ tool, arguments: args, result }: Step): string {
-  if (result.error) return `Intento rechazado: ${result.error}`;
+  if (result.error) return `Rejected attempt: ${result.error}`;
   if (tool === "search_manuals") {
     const documents = [...new Set(result.fragments?.map((f) => f.document))];
-    return `Buscó «${args.query}» en los manuales: ${documents.join(", ") || "sin resultados"}`;
+    return `Searched the runbooks for “${args.query}”: ${documents.join(", ") || "no results"}`;
   }
-  if (tool === "get_service_status") return "Revisó el estado del servicio (simulado)";
-  if (tool === "list_recent_alerts") return "Revisó alertas anteriores del servicio";
-  if (tool === "propose_action") return "Propuso una acción citando los manuales";
-  return "Decidió no proponer ninguna acción";
+  if (tool === "get_service_status") return "Checked the service status (simulated)";
+  if (tool === "list_recent_alerts") return "Checked earlier alerts for the service";
+  if (tool === "propose_action") return "Proposed an action citing the runbooks";
+  return "Decided not to propose any action";
 }

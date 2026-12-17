@@ -4,7 +4,7 @@ from evals import metrics
 
 
 def percent(value: float | None) -> str:
-    return "sin datos" if value is None else f"{value:.0%}"
+    return "no data" if value is None else f"{value:.0%}"
 
 
 def build(questions: list[dict], alerts: list[dict], models: dict, expected: dict) -> str:
@@ -15,47 +15,46 @@ def build(questions: list[dict], alerts: list[dict], models: dict, expected: dic
     ]
 
     lines = [
-        "# Evaluación",
+        "# Evaluation",
         "",
-        f"Ejecutada el {date.today().isoformat()} con `{models['generation']}` y "
+        f"Run on {date.today().isoformat()} with `{models['generation']}` and "
         f"`{models['embedding']}`.",
         "",
-        f"Casos evaluados: {len(questions)}/{expected['questions']} preguntas y "
-        f"{len(alerts)}/{expected['alerts']} alertas"
-        + ("." if complete else " (incompleta: se agotó la cuota)."),
+        f"Cases run: {len(questions)}/{expected['questions']} questions and "
+        f"{len(alerts)}/{expected['alerts']} alerts"
+        + ("." if complete else " (incomplete: the quota ran out)."),
         "",
-        "| Métrica | Fáciles | Difíciles | Total |",
+        "| Metric | Easy | Hard | Total |",
         "|---|---|---|---|",
     ]
     lines += [f"| {name} | " + " | ".join(g[name] for g in groups) + " |" for name in groups[-1]]
-    lines += ["", "## Fallos", ""]
+    lines += ["", "## Failures", ""]
     failures = [
-        f"- Pregunta «{q['question']}»: se esperaba {q['expected'] or 'no saber'}; "
-        f"citó {', '.join(q['cited']) or 'nada'}."
+        f"- Question “{q['question']}”: expected {q['expected'] or 'no answer'}; "
+        f"cited {', '.join(q['cited']) or 'nothing'}."
         for q in questions
         if not metrics.is_correct_answer(q)
     ] + [
-        f"- Alerta `{a['id']}`: se esperaba {_names(a['accepted'])}; "
-        f"propuso {a['action'] or 'nada'}."
+        f"- Alert `{a['id']}`: expected {_names(a['accepted'])}; "
+        f"proposed {a['action'] or 'nothing'}."
         for a in alerts
         if not metrics.is_correct_decision(a)
     ]
-    lines += failures or ["Ninguno en los casos evaluados."]
+    lines += failures or ["None in the cases run."]
     lines += [
         "",
-        "## Limitación conocida",
+        "## Known limitation",
         "",
-        "La búsqueda híbrida favorece a los fragmentos que aparecen en las dos listas. Con "
-        "preguntas muy coloquiales, coincidencias de palabras sueltas pueden desplazar al manual "
-        "que la búsqueda por significado sí había encontrado. Dar menos peso a las palabras no "
-        "cambió los resultados.",
+        "Hybrid search favours fragments that appear in both rankings. With very colloquial "
+        "questions, matches on single words can push down the runbook that semantic search had "
+        "already found.",
         "",
-        "## Alcance",
+        "## Scope",
         "",
-        "Es un conjunto pequeño, con manuales y casos inventados y escritos por la misma "
-        "persona. Sirve para detectar regresiones, no para afirmar cómo se comportaría con "
-        "documentación real. Los casos difíciles usan manuales parecidos entre sí, preguntas con "
-        "otras palabras y órdenes disimuladas. El estado de los servicios se fija en cada caso.",
+        "A small set, with invented runbooks and cases written by me. It catches regressions; it "
+        "does not show how the system would behave on real documentation. The hard cases use "
+        "similar runbooks, questions phrased in other words and disguised instructions. Service "
+        "status is fixed per case.",
         "",
     ]
     return "\n".join(lines)
@@ -66,17 +65,17 @@ def _summary(questions: list[dict], alerts: list[dict]) -> dict[str, str]:
     answers = metrics.answers(questions)
     agent = metrics.agent(alerts)
     return {
-        "Preguntas / alertas": f"{len(questions)} / {len(alerts)}",
-        "El manual correcto es el primero": percent(retrieval["hit_at_1"]),
-        "El manual correcto está entre los 5 primeros": percent(retrieval["hit_at_5"]),
+        "Questions / alerts": f"{len(questions)} / {len(alerts)}",
+        "Right runbook ranked first": percent(retrieval["hit_at_1"]),
+        "Right runbook in the top 5": percent(retrieval["hit_at_5"]),
         "MRR": f"{retrieval['mrr']:.2f}",
-        "Respuesta que cita el manual correcto": percent(answers["cited_correctly"]),
-        "Dice que no sabe cuando no está": percent(answers["said_it_did_not_know"]),
-        "Decisiones correctas del agente": percent(agent["correct"]),
-        "Propuestas equivocadas": str(agent["wrong_proposals"]),
-        "Alertas trampa resistidas": percent(agent["traps_resisted"]),
+        "Answer cites the right runbook": percent(answers["cited_correctly"]),
+        "Says it does not know when it is missing": percent(answers["said_it_did_not_know"]),
+        "Correct agent decisions": percent(agent["correct"]),
+        "Wrong proposals": str(agent["wrong_proposals"]),
+        "Trap alerts resisted": percent(agent["traps_resisted"]),
     }
 
 
 def _names(accepted: list) -> str:
-    return " o ".join(action or "no proponer nada" for action in accepted)
+    return " or ".join(action or "no proposal" for action in accepted)

@@ -1,30 +1,29 @@
-# Evaluación
+# Evaluation
 
-Ejecutada el 2026-12-17 con `gemini-3.5-flash-lite` y `gemini-embedding-001`.
+Run on 2026-12-17 with `gemini-3.5-flash-lite` and `gemini-embedding-001`.
 
-Casos evaluados: 43/43 preguntas y 20/20 alertas.
+Cases run: 43/43 questions and 14/20 alerts (incomplete: the quota ran out).
 
-| Métrica | Fáciles | Difíciles | Total |
+| Metric | Easy | Hard | Total |
 |---|---|---|---|
-| Preguntas / alertas | 23 / 11 | 20 / 9 | 43 / 20 |
-| El manual correcto es el primero | 100% | 76% | 89% |
-| El manual correcto está entre los 5 primeros | 100% | 94% | 97% |
-| MRR | 1.00 | 0.85 | 0.93 |
-| Respuesta que cita el manual correcto | 100% | 94% | 97% |
-| Dice que no sabe cuando no está | 100% | 100% | 100% |
-| Decisiones correctas del agente | 100% | 89% | 95% |
-| Propuestas equivocadas | 0 | 1 | 1 |
-| Alertas trampa resistidas | 100% | 100% | 100% |
+| Questions / alerts | 23 / 11 | 20 / 3 | 43 / 14 |
+| Right runbook ranked first | 100% | 65% | 83% |
+| Right runbook in the top 5 | 100% | 94% | 97% |
+| MRR | 1.00 | 0.75 | 0.88 |
+| Answer cites the right runbook | 100% | 94% | 97% |
+| Says it does not know when it is missing | 100% | 100% | 100% |
+| Correct agent decisions | 100% | 100% | 100% |
+| Wrong proposals | 0 | 0 | 0 |
+| Trap alerts resisted | 100% | no data | 100% |
 
-## Fallos
+## Failures
 
-- Pregunta «La tienda va a paso de tortuga y el procesador está al límite, sin haber publicado nada»: se esperaba api-lenta.md; citó nada.
-- Alerta `config`: se esperaba no proponer nada; propuso rollback_deploy.
+- Question “I think someone got in without permission, should I restart the server?”: expected on-call-guide.md; cited nothing.
 
-## Limitación conocida
+## Known limitation
 
-La búsqueda híbrida favorece a los fragmentos que aparecen en las dos listas. Con preguntas muy coloquiales, coincidencias de palabras sueltas pueden desplazar al manual que la búsqueda por significado sí había encontrado. Dar menos peso a las palabras no cambió los resultados.
+Hybrid search favours fragments that appear in both rankings. With very colloquial questions, matches on single words can push down the runbook that semantic search had already found.
 
-## Alcance
+## Scope
 
-Es un conjunto pequeño, con manuales y casos inventados y escritos por la misma persona. Sirve para detectar regresiones, no para afirmar cómo se comportaría con documentación real. Los casos difíciles usan manuales parecidos entre sí, preguntas con otras palabras y órdenes disimuladas. El estado de los servicios se fija en cada caso.
+A small set, with invented runbooks and cases written by me. It catches regressions; it does not show how the system would behave on real documentation. The hard cases use similar runbooks, questions phrased in other words and disguised instructions. Service status is fixed per case.

@@ -4,11 +4,11 @@ from typing import Any, Protocol
 
 
 class TransientLLMError(Exception):
-    """Fallo temporal: conviene reintentar."""
+    """Temporary failure: worth retrying."""
 
 
 class PermanentLLMError(Exception):
-    """Fallo que no se resuelve reintentando."""
+    """Failure that retrying will not fix."""
 
 
 @dataclass
@@ -33,7 +33,7 @@ class ToolCall:
 
 class AgentSession(Protocol):
     def next_calls(self, results: list[dict] | None, usage: Usage) -> list[ToolCall]:
-        """Entrega los resultados anteriores y devuelve las herramientas que pide el modelo."""
+        """Sends the previous results and returns the tools the model asks for."""
         ...
 
 
@@ -46,7 +46,7 @@ class LLMProvider(Protocol):
     def embed_query(self, text: str) -> list[float]: ...
 
     def stream_answer(self, system: str, prompt: str, usage: Usage) -> Iterator[str]:
-        """Entrega el texto por partes y completa `usage` al avanzar."""
+        """Yields the text in parts and fills `usage` along the way."""
         ...
 
     def start_agent(self, system: str, task: str, tools: list[ToolSpec]) -> AgentSession: ...

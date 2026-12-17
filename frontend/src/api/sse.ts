@@ -5,7 +5,7 @@ export interface ServerEvent {
   data: unknown;
 }
 
-/** Separa los eventos completos y devuelve lo que aún está a medias. */
+/** Splits off the complete events and returns what is still unfinished. */
 export function parseEvents(buffer: string): { events: ServerEvent[]; rest: string } {
   const blocks = buffer.split("\n\n");
   const rest = blocks.pop() ?? "";
@@ -17,7 +17,7 @@ export function parseEvents(buffer: string): { events: ServerEvent[]; rest: stri
   return { events, rest };
 }
 
-/** Falla si la respuesta termina sin un evento `done` o `error`. */
+/** Throws if the response ends without a `done` or `error` event. */
 export async function readEvents(response: Response, onEvent: (event: ServerEvent) => void) {
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";

@@ -8,7 +8,7 @@ RETRY_WAITS = (20, 40, 60)
 
 
 class Pacer:
-    """Respeta los límites por minuto de la capa gratuita."""
+    """Respects the per-minute limits of the free tier."""
 
     def __init__(self) -> None:
         self.last_call = 0.0
@@ -37,7 +37,7 @@ class PacedProvider:
         return self.pacer.run(lambda _: self.provider.embed_documents(texts))
 
     def embed_query(self, text: str) -> list[float]:
-        # La búsqueda y la respuesta comparten el mismo vector.
+        # Search and answer share the same vector.
         if text not in self.queries:
             self.queries[text] = self.pacer.run(lambda _: self.provider.embed_query(text))
         return self.queries[text]
@@ -57,7 +57,7 @@ class PacedAgent:
         self.pacer = pacer
 
     def next_calls(self, results: list[dict] | None, usage: Usage):
-        # Al reintentar no se repiten los resultados: la sesión ya los guardó.
+        # A retry does not resend the results: the session already stored them.
         return self.pacer.run(
             lambda attempt: self.session.next_calls(results if attempt == 0 else None, usage)
         )

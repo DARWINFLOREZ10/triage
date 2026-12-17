@@ -15,7 +15,7 @@ def receive(
     severity: Severity,
     service: str,
 ) -> tuple[Alert, bool]:
-    """Devuelve la alerta y si es nueva. Un reenvío del mismo origen no la duplica."""
+    """Returns the alert and whether it is new. A resend from the same source does not duplicate it."""
     existing = alert_repository.get_by_origin(session, source, external_id)
     if existing:
         return existing, False
@@ -32,7 +32,7 @@ def receive(
     try:
         session.commit()
     except IntegrityError:
-        # Dos envíos simultáneos de la misma alerta.
+        # Two simultaneous deliveries of the same alert.
         session.rollback()
         return alert_repository.get_by_origin(session, source, external_id), False
     return alert, True

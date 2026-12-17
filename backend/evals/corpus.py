@@ -23,7 +23,7 @@ def manual_paths() -> list[Path]:
 
 
 def prepare_database(settings: Settings) -> sessionmaker[Session]:
-    """Crea una base aparte y la vacía; los datos de desarrollo no se tocan."""
+    """Creates a separate database and empties it; development data is left alone."""
     admin = create_engine(settings.database_url, isolation_level="AUTOCOMMIT")
     with admin.connect() as connection:
         query = text("SELECT 1 FROM pg_database WHERE datname = :name")
@@ -48,7 +48,7 @@ def prepare_database(settings: Settings) -> sessionmaker[Session]:
 def load_manuals(factory: sessionmaker[Session], provider: LLMProvider) -> User:
     with factory() as session:
         user = user_service.create_user(
-            session, "evals@example.com", "solo-para-evaluar-localmente", Role.ADMIN
+            session, "evals@example.com", "only-for-local-evaluation", Role.ADMIN
         )
     for path in manual_paths():
         with factory() as session:
@@ -58,5 +58,5 @@ def load_manuals(factory: sessionmaker[Session], provider: LLMProvider) -> User:
         ingestion_service.process(factory, document.id, provider)
         with factory() as session:
             if session.get(type(document), document.id).status != DocumentStatus.READY:
-                raise SystemExit(f"No se pudo procesar {path.name}")
+                raise SystemExit(f"Could not process {path.name}")
     return user

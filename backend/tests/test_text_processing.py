@@ -9,7 +9,7 @@ from app.retrieval.extraction import UnreadableDocument, extract_text
 
 
 def test_short_text_is_a_single_chunk():
-    assert split_text("Reiniciar el servicio.") == ["Reiniciar el servicio."]
+    assert split_text("Restart the service.") == ["Restart the service."]
 
 
 def test_long_text_is_split_with_overlap():
@@ -28,11 +28,11 @@ def test_text_without_spaces_still_finishes():
 
 def test_word_documents_are_read():
     document = WordDocument()
-    document.add_paragraph("Revisar la cola")
+    document.add_paragraph("Check the queue")
     buffer = BytesIO()
     document.save(buffer)
 
-    assert extract_text("manual.docx", buffer.getvalue()) == "Revisar la cola"
+    assert extract_text("manual.docx", buffer.getvalue()) == "Check the queue"
 
 
 def blank_pdf() -> bytes:
@@ -47,9 +47,9 @@ def blank_pdf() -> bytes:
     "filename, data",
     [
         ("vacio.pdf", blank_pdf()),
-        ("roto.pdf", b"esto no es un pdf"),
-        ("roto.docx", b"esto no es un docx"),
-        ("binario.txt", b"abc\x00def"),
+        ("broken.pdf", b"this is not a pdf"),
+        ("broken.docx", b"this is not a docx"),
+        ("binary.txt", b"abc\x00def"),
     ],
 )
 def test_unreadable_files_are_rejected(filename, data):

@@ -5,14 +5,14 @@ from app.llm.provider import ToolCall, ToolSpec, Usage
 
 
 class FakeProvider:
-    """Sustituye al proveedor real en las pruebas, sin red ni costo."""
+    """Replaces the real provider in tests, with no network or cost."""
 
     embedding_model = "fake-embedding"
     generation_model = "fake-generation"
 
     def __init__(
         self,
-        answer: str = "Reiniciar los workers [1].",
+        answer: str = "Restart the workers [1].",
         failure=None,
         script: list[list[ToolCall]] | None = None,
     ) -> None:

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.data.models import Investigation, InvestigationStatus
 
 ACTIVE = (InvestigationStatus.PENDING, InvestigationStatus.RUNNING)
-# Mientras una alerta tenga una de estas, no se investiga de nuevo.
+# While an alert has one of these, it is not investigated again.
 OPEN = (
     *ACTIVE,
     InvestigationStatus.PROPOSED,

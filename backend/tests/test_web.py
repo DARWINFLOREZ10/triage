@@ -28,5 +28,5 @@ def test_upload_limit_applies_under_the_prefix(site, settings):
 
     response = site.post("/api/documents", files={"file": ("a.txt", b"x" * size)})
 
-    # Pasa el límite de tamaño y se detiene en la sesión, no en el 413 de las demás rutas.
+    # Passes the size limit and stops at the session check, not at the 413 of other routes.
     assert response.status_code == 401

@@ -1,6 +1,6 @@
 from collections.abc import Hashable, Sequence
 
-# Constante habitual de Reciprocal Rank Fusion: suaviza la ventaja de los primeros puestos.
+# Usual Reciprocal Rank Fusion constant: softens the advantage of the top positions.
 SMOOTHING = 60
 
 

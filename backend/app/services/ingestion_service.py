@@ -15,7 +15,7 @@ FINISHED = (DocumentStatus.READY, DocumentStatus.FAILED)
 def process(
     session_factory: sessionmaker[Session], document_id: UUID, provider: LLMProvider
 ) -> None:
-    """Puede ejecutarse varias veces para el mismo documento sin duplicar fragmentos."""
+    """Safe to run several times for one document without duplicating chunks."""
     with session_factory() as session:
         document = document_repository.get(session, document_id, lock=True)
         if document is None or document.status in FINISHED:

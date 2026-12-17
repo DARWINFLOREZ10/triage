@@ -1,4 +1,4 @@
-"""Crea las tablas de documentos y fragmentos"""
+"""Create the documents and chunks tables"""
 
 import sqlalchemy as sa
 from alembic import op

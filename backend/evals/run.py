@@ -1,4 +1,4 @@
-"""Uso, desde backend/: python -m evals.run [--fresh]"""
+"""Usage, from backend/: python -m evals.run [--fresh]"""
 
 import json
 import sys
@@ -21,10 +21,10 @@ def load(name: str) -> list[dict]:
 
 
 def fingerprint(models: dict) -> str:
-    """Si cambian los modelos o los manuales, los resultados guardados dejan de valer."""
+    """Stored results stop being valid when the models or runbooks change."""
     digest = sha256(json.dumps(models).encode())
     app = EVALS.parent / "app"
-    # Los resultados tampoco valen si cambia el código que los produce.
+    # The same applies when the code that produces them changes.
     code = sorted(p for folder in ("agent", "retrieval", "services") for p in (app / folder).glob("*.py"))
     for path in (*corpus.manual_paths(), *code):
         digest.update(path.read_bytes())
@@ -60,17 +60,17 @@ def main() -> None:
                 )
                 CACHE.write_text(json.dumps({"mark": mark, "results": done}, ensure_ascii=False))
         except TransientLLMError as error:
-            print(f"Detenido: {error}. Vuelve a ejecutarlo más tarde para continuar.")
+            print(f"Stopped: {error}. Run it again later to continue.")
 
     asked = [done[key(c)] for c in questions if key(c) in done]
     investigated = [done[key(c)] for c in alerts if key(c) in done]
     if not asked and not investigated:
-        raise SystemExit("No hay resultados que informar.")
+        raise SystemExit("There are no results to report.")
     expected = {"questions": len(questions), "alerts": len(alerts)}
     REPORT.parent.mkdir(exist_ok=True)
     REPORT.write_text(report.build(asked, investigated, models, expected))
     print(metrics.retrieval(asked), metrics.answers(asked), metrics.agent(investigated), sep="\n")
-    print("Informe: docs/evals.md")
+    print("Report: docs/evals.md")
 
 
 if __name__ == "__main__":

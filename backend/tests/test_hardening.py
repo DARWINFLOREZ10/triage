@@ -20,7 +20,7 @@ def test_visitors_behind_a_proxy_have_separate_limits(app, client, settings):
 
     assert enter(client, "203.0.113.1") == 429
     assert enter(client, "203.0.113.2") == 201
-    # Lo que el visitante antepone no le da un límite nuevo.
+    # Whatever the visitor prepends does not earn a new limit.
     assert enter(client, "198.51.100.9, 203.0.113.1") == 429
 
 
@@ -43,17 +43,17 @@ def test_guest_comments_are_not_stored(app, settings):
     with_settings(app, settings)
     client = TestClient(app, base_url="https://testserver")
     client.post("/auth/guest")
-    alert = client.post("/demo/incidents", json={"scenario": "cola"}).json()
+    alert = client.post("/demo/incidents", json={"scenario": "queue"}).json()
     with app.state.session_factory() as session:
         investigation = session.query(Investigation).filter_by(alert_id=alert["id"]).one()
         investigation.status = InvestigationStatus.PROPOSED
         investigation.action = "restart_workers"
-        investigation.target = "correo-worker"
+        investigation.target = "email-worker"
         investigation.proposed_at = datetime.now(UTC)
         session.commit()
         identifier = investigation.id
 
-    response = client.post(f"/investigations/{identifier}/reject", json={"note": "texto libre"})
+    response = client.post(f"/investigations/{identifier}/reject", json={"note": "free text"})
 
     assert response.json()["decision_note"] is None
 

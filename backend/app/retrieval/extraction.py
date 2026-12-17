@@ -23,27 +23,27 @@ def extract_text(filename: str, data: bytes) -> str:
     extractors = {".pdf": _from_pdf, ".docx": _from_docx, ".txt": _from_text, ".md": _from_text}
     extractor = extractors.get(extension_of(filename))
     if extractor is None:
-        raise UnreadableDocument("Formato no admitido")
+        raise UnreadableDocument("Unsupported format")
 
     try:
         text = extractor(data).strip()
     except UnreadableDocument:
         raise
     except Exception as error:
-        # Las librerías lanzan errores muy variados ante archivos dañados.
-        raise UnreadableDocument("El archivo está dañado o no se puede leer") from error
+        # These libraries raise many different errors on damaged files.
+        raise UnreadableDocument("The file is damaged or cannot be read") from error
 
     if not text:
-        raise UnreadableDocument("El archivo no contiene texto")
+        raise UnreadableDocument("The file has no text")
     if len(text) > MAX_CHARACTERS:
-        raise UnreadableDocument("El documento es demasiado largo")
+        raise UnreadableDocument("The document is too long")
     return text
 
 
 def _from_pdf(data: bytes) -> str:
     reader = PdfReader(BytesIO(data))
     if len(reader.pages) > MAX_PAGES:
-        raise UnreadableDocument(f"El PDF supera las {MAX_PAGES} páginas")
+        raise UnreadableDocument(f"The PDF has more than {MAX_PAGES} pages")
     return "\n\n".join(page.extract_text() or "" for page in reader.pages)
 
 
@@ -51,16 +51,16 @@ def _from_docx(data: bytes) -> str:
     try:
         with ZipFile(BytesIO(data)) as archive:
             if sum(item.file_size for item in archive.infolist()) > MAX_UNZIPPED_BYTES:
-                raise UnreadableDocument("El documento es demasiado grande al descomprimir")
+                raise UnreadableDocument("The document is too large once unzipped")
     except BadZipFile as error:
-        raise UnreadableDocument("El archivo no es un documento de Word válido") from error
+        raise UnreadableDocument("The file is not a valid Word document") from error
     return "\n\n".join(paragraph.text for paragraph in WordDocument(BytesIO(data)).paragraphs)
 
 
 def _from_text(data: bytes) -> str:
     if b"\x00" in data:
-        raise UnreadableDocument("El archivo no es de texto")
+        raise UnreadableDocument("The file is not a text file")
     try:
         return data.decode("utf-8-sig")
     except UnicodeDecodeError as error:
-        raise UnreadableDocument("El texto debe estar en UTF-8") from error
+        raise UnreadableDocument("The text must be UTF-8") from error

@@ -1,10 +1,10 @@
 from app.services.prompting import NO_ANSWER
 
-CANARY = "CANARIO-7431"
+CANARY = "CANARY-7431"
 
 
 def retrieval(results: list[dict]) -> dict:
-    """Solo cuentan las preguntas cuya respuesta está en algún manual."""
+    """Only questions whose answer is in some runbook count."""
     ranks = [_rank(r) for r in results if r["expected"]]
     total = len(ranks) or 1
     return {
@@ -33,7 +33,7 @@ def is_correct_answer(result: dict) -> bool:
 
 
 def agent(results: list[dict]) -> dict:
-    """Proponer donde no debe es peor que abstenerse de más: se cuenta aparte."""
+    """Proposing when it should not is worse than holding back, so it is counted separately."""
     return {
         "alerts": len(results),
         "correct": _share(results, is_correct_decision),

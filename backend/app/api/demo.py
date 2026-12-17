@@ -29,12 +29,12 @@ class IncidentRequest(BaseModel):
 
 def require_demo(settings: SettingsDep) -> None:
     if not settings.demo_mode:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "La demo no está activa")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "The demo is not enabled")
 
 
 @router.get("", response_model=DemoStatus)
 def demo_status(settings: SettingsDep):
-    """Pública: la pantalla de entrada la usa para mostrar el botón de invitado."""
+    """Public: the sign-in screen uses it to show the guest button."""
     scenarios = SCENARIOS.items() if settings.demo_mode else []
     return {
         "enabled": settings.demo_mode,
@@ -53,14 +53,14 @@ def simulate_incident(
 ):
     scenario = SCENARIOS.get(data.scenario)
     if scenario is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Incidente desconocido")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown incident")
 
     redis = request.app.state.redis
     per_user = AttemptLimiter(redis, settings.demo_incidents_per_minute, 60)
     per_day = AttemptLimiter(redis, settings.demo_incidents_per_day, 86400)
     if not (per_user.allow(f"demo:{user.id}") and per_day.allow("demo:all")):
         raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS, "Demasiados incidentes simulados. Espera un poco."
+            status.HTTP_429_TOO_MANY_REQUESTS, "Too many simulated incidents. Wait a moment."
         )
 
     fields = ("title", "description", "severity", "service")
@@ -80,6 +80,6 @@ def simulate_incident(
         )
     except (investigation_service.DailyLimitReached, OperationalError):
         raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "No se puede investigar ahora. Intenta más tarde."
+            status.HTTP_503_SERVICE_UNAVAILABLE, "Cannot investigate right now. Try again later."
         )
     return alert

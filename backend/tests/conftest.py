@@ -9,7 +9,7 @@ from app.data.models import Role
 from app.main import create_app
 from app.services import user_service
 
-PASSWORD = "clave-solo-para-pruebas"
+PASSWORD = "password-only-for-tests"
 
 
 @pytest.fixture(scope="session")
@@ -18,9 +18,9 @@ def settings() -> Settings:
         app_env="production",
         postgres_db="triage_test",
         redis_url="redis://localhost:6380/15",
-        jwt_secret="secreto-solo-para-pruebas-0123456789",
+        jwt_secret="secret-only-for-tests-0123456789abcd",
         gemini_api_key="",
-        alert_webhook_secret="clave-de-alertas-solo-para-pruebas-012345",
+        alert_webhook_secret="alert-secret-only-for-tests-0123456789",
     )
 
 
@@ -60,7 +60,7 @@ def client(app) -> TestClient:
 
 @pytest.fixture
 def make_user(app):
-    def make(email: str = "operador@example.com", role: Role = Role.OPERATOR):
+    def make(email: str = "operator@example.com", role: Role = Role.OPERATOR):
         with app.state.session_factory() as session:
             return user_service.create_user(session, email, PASSWORD, role)
 

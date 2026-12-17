@@ -1,4 +1,4 @@
-# Todo en planes gratuitos. Los valores con "sync: false" se escriben en el panel de Render.
+# Free plans only. Values with "sync: false" are entered in the Render dashboard.
 services:
   - type: web
     name: triage
@@ -40,5 +40,5 @@ services:
     name: triage-redis
     plan: free
     maxmemoryPolicy: noeviction
-    # Sin acceso desde internet: solo los servicios propios.
+    # No access from the internet: only my own services.
     ipAllowList: []

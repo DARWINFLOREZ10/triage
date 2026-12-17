@@ -1,4 +1,4 @@
-"""Crea la tabla de investigaciones"""
+"""Create the investigations table"""
 
 import sqlalchemy as sa
 from alembic import op

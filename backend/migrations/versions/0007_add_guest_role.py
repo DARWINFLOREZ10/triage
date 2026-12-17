@@ -1,4 +1,4 @@
-"""Añade el rol de invitado"""
+"""Add the guest role"""
 
 from alembic import op
 

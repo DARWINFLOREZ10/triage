@@ -30,7 +30,7 @@ class DailyLimitReached(Exception):
 def request(
     session: Session, alert_id: UUID, enqueue: Enqueue, daily_limit: int, ttl_minutes: int
 ) -> Investigation:
-    """Crea una investigación, salvo que la alerta ya tenga una sin cerrar."""
+    """Creates an investigation unless the alert already has an open one."""
     investigation = investigation_repository.get_open(session, alert_id)
     if investigation is None or expire_if_old(investigation, ttl_minutes):
         session.commit()
@@ -87,9 +87,9 @@ def mark_failed(
 
 def _describe(alert: Alert) -> str:
     return (
-        "Investiga esta alerta.\n"
-        f"Servicio: {alert.service}\nGravedad: {alert.severity}\n"
-        f"Título: {alert.title}\nDescripción: {alert.description}"
+        "Investigate this alert.\n"
+        f"Service: {alert.service}\nSeverity: {alert.severity}\n"
+        f"Title: {alert.title}\nDescription: {alert.description}"
     )
 
 
@@ -128,7 +128,7 @@ def _save(
         )
         investigation.action = outcome.action
         investigation.proposed_at = datetime.now(UTC) if outcome.action else None
-        # El destino sale de la alerta, nunca de lo que diga el modelo.
+        # The target comes from the alert, never from what the model says.
         investigation.target = alert.service if outcome.action else None
         investigation.reason = outcome.reason
         investigation.sources = [

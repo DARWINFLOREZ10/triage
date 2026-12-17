@@ -1,4 +1,4 @@
-"""Crea la tabla de alertas"""
+"""Create the alerts table"""
 
 import sqlalchemy as sa
 from alembic import op

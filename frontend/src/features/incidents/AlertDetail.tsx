@@ -30,7 +30,7 @@ export function AlertDetail({ alert, user }: { alert: Alert; user: User }) {
     <article className="card">
       <h2>{alert.title}</h2>
       <p className="muted small">
-        {alert.service} · {new Date(alert.created_at).toLocaleString("es")}
+        {alert.service} · {new Date(alert.created_at).toLocaleString("en-US")}
       </p>
       <p>{alert.description}</p>
 
@@ -42,8 +42,8 @@ export function AlertDetail({ alert, user }: { alert: Alert; user: User }) {
           onChange={() => void reload()}
         />
       )}
-      {data && !latest && <p className="muted">Esta alerta todavía no se ha investigado.</p>}
-      {canInvestigate && <button onClick={() => void investigate()}>Investigar</button>}
+      {data && !latest && <p className="muted">This alert has not been investigated yet.</p>}
+      {canInvestigate && <button onClick={() => void investigate()}>Investigate</button>}
       {(error || failure) && <p className="error">{error || failure}</p>}
     </article>
   );

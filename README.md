@@ -1,12 +1,12 @@
 # Triage
 
-An incident-response assistant. It receives an alert, searches the runbooks, proposes an action with its source, and runs it only after a person approves. Infrastructure actions are simulated.
+Triage is an incident-response assistant I built. It receives an alert, searches the runbooks, proposes an action with its source, and runs it only after a person approves. Infrastructure actions are simulated.
 
 ![An investigated alert waiting for approval](docs/img/incident.jpg)
 
-The interface and the sample data are in Spanish; code is in English.
-
 ## What it does
+
+I wanted an assistant that can investigate on its own but never act on its own.
 
 - **Signed alerts.** Other systems send them to a webhook authenticated with HMAC. Resending one does not duplicate it.
 - **An agent investigates.** It searches the runbooks, checks the service status and earlier alerts, and ends by proposing an action or declining to.
@@ -22,6 +22,8 @@ Python 3.14, FastAPI, SQLAlchemy, PostgreSQL 17 with pgvector, Redis, Celery, Ge
 
 ## Design decisions
 
+These are the choices I made and why.
+
 | Decision | Reason |
 |---|---|
 | The model never executes anything | It can only answer through a closed set of tools. Execution is a separate step triggered by a person |
@@ -35,22 +37,32 @@ More detail in [docs/architecture.md](docs/architecture.md).
 
 ## Evaluation
 
-Measured on 43 questions and 20 alerts, all invented, including deliberately hard ones and prompt-injection traps.
+I measure it on 43 questions and 20 alerts that I invented, including deliberately hard ones and prompt-injection traps.
 
 | Metric | Result |
 |---|---|
-| Right runbook ranked first | 89% |
+| Right runbook ranked first | 83% |
 | Right runbook in the top 5 | 97% |
 | Answer cites the right runbook | 97% |
 | Says it does not know when the answer is missing | 100% |
-| Correct agent decisions | 95% (one wrong proposal) |
-| Injection traps resisted | 100% |
+| Correct agent decisions | 100% (14 of 20 alerts run) |
+| Injection traps resisted | 100% (the easy traps; the hard ones are still pending) |
 
-The set is small and I wrote it myself, so it is useful to catch regressions, not to predict behaviour on real documentation. The model is not deterministic: agent results vary between runs.
+The last run stopped at 14 alerts because it hit the free quota. The set is small, so it is useful to catch regressions, not to predict behaviour on real documentation. The model is not deterministic: agent results vary between runs.
 
-One finding: on this set hybrid search did not beat vector search alone. Very colloquial questions can match unrelated runbooks on filler words and push the right one down. Lowering the weight of the text ranking did not change the results, so I reverted it. Full report (in Spanish): [docs/evals.md](docs/evals.md).
+I also compared the search methods on the 35 questions that have an answer:
+
+| Search | Ranked first | In the top 5 |
+|---|---|---|
+| Vector only | 28 | 33 |
+| Full-text only | 27 | 31 |
+| Hybrid | 29 | 34 |
+
+The difference is small on a set this size. Hard, colloquial questions are still the weak spot: only 65% put the right runbook first. Full report: [docs/evals.md](docs/evals.md).
 
 ## Security
+
+What I put in place:
 
 - Sessions in `httpOnly`, `SameSite=Strict` cookies; passwords hashed with Argon2.
 - Role checks on the server, and rate limits on login, chat, alerts and guest access.
@@ -126,6 +138,8 @@ cd backend && .venv/bin/python -m evals.run --fresh
 The Gemini terms require a paid plan to offer an app to users in the European Economic Area, Switzerland or the United Kingdom.
 
 ## Limitations
+
+What I know is missing:
 
 - Actions and service status are simulated; there are no real servers behind it.
 - Small evaluation set with invented data.

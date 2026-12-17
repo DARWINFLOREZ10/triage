@@ -13,7 +13,7 @@ from app.llm.provider import Usage
 def recorded_call(
     session_factory: sessionmaker[Session], operation: str, model: str, user_id: UUID | None
 ) -> Iterator[Usage]:
-    """Guarda duración, tokens y error de una llamada, termine bien o mal."""
+    """Records duration, tokens and error of a call, whether it succeeds or not."""
     usage = Usage()
     error = None
     started = perf_counter()

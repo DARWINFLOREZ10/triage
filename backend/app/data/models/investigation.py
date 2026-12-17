@@ -26,7 +26,7 @@ class InvestigationStatus(StrEnum):
 class Investigation(Base):
     __tablename__ = "investigations"
     __table_args__ = (
-        # Solo una investigación en curso por alerta.
+        # Only one running investigation per alert.
         Index(
             "ix_investigations_active",
             "alert_id",

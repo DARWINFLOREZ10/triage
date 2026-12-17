@@ -9,13 +9,13 @@ class Action(StrEnum):
     EXPAND_DISK = "expand_disk"
 
 
-# Cambian código o infraestructura y son difíciles de revertir.
+# They change code or infrastructure and are hard to undo.
 ADMIN_ONLY = {Action.ROLLBACK_DEPLOY, Action.EXPAND_DISK}
 
 DESCRIPTIONS = {
-    Action.RESTART_WORKERS: "Reiniciar los workers del servicio",
-    Action.RESTART_SERVICE: "Reiniciar el servicio",
-    Action.ROLLBACK_DEPLOY: "Volver a la versión anterior",
-    Action.ROTATE_LOGS: "Rotar y comprimir registros antiguos",
-    Action.EXPAND_DISK: "Ampliar el volumen de disco",
+    Action.RESTART_WORKERS: "Restart the service workers",
+    Action.RESTART_SERVICE: "Restart the service",
+    Action.ROLLBACK_DEPLOY: "Roll back to the previous version",
+    Action.ROTATE_LOGS: "Rotate and compress old logs",
+    Action.EXPAND_DISK: "Expand the disk volume",
 }

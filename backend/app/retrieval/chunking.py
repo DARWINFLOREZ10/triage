@@ -3,7 +3,7 @@ CHUNK_OVERLAP = 200
 
 
 def split_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
-    """Divide por párrafos o palabras y repite el final de cada fragmento en el siguiente."""
+    """Splits on paragraphs or words and repeats the end of each chunk in the next one."""
     chunks = []
     start = 0
     while start < len(text):

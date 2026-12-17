@@ -31,35 +31,35 @@ export function LoginPage({ demo, expired, onEnter }: Props) {
     <main className="login">
       <h1>Triage</h1>
       <p className="muted">
-        Un agente de IA investiga incidentes, cita los manuales y espera tu aprobación antes de
-        actuar.
+        An AI agent investigates incidents, cites the runbooks and waits for your approval
+        before acting.
       </p>
 
-      {expired && <p role="status">Tu sesión caducó. Entra de nuevo.</p>}
+      {expired && <p role="status">Your session expired. Sign in again.</p>}
 
       {demo.enabled && (
         <section className="card">
           <button className="primary wide" onClick={() => void enter(post("/auth/guest"))}>
-            Probar como invitado
+            Try it as a guest
           </button>
           <p className="muted small">
-            Sin registro. Datos ficticios y acciones simuladas. No escribas información personal.
+            No sign-up. Fictional data and simulated actions. Do not type personal information.
           </p>
         </section>
       )}
 
       <details className="card" open={!demo.enabled}>
-        <summary>Entrar con una cuenta</summary>
+        <summary>Sign in with an account</summary>
         <form onSubmit={logIn}>
           <label>
-            Correo
+            Email
             <input name="email" type="email" autoComplete="username" required />
           </label>
           <label>
-            Contraseña
+            Password
             <input name="password" type="password" autoComplete="current-password" required />
           </label>
-          <button type="submit">Entrar</button>
+          <button type="submit">Sign in</button>
         </form>
       </details>
 

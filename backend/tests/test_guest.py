@@ -25,7 +25,7 @@ def proposal(app, alert_id, action="restart_workers"):
             alert_id=alert_id,
             status=InvestigationStatus.PROPOSED,
             action=action,
-            target="correo-worker",
+            target="email-worker",
             proposed_at=datetime.now(UTC),
         )
         session.add(investigation)
@@ -64,7 +64,7 @@ def test_guest_cannot_log_in_with_the_form(guest, client):
 @pytest.mark.parametrize(
     "method, path, body",
     [
-        ("post", "/users", {"email": "a@example.com", "password": "una-clave-bien-larga"}),
+        ("post", "/users", {"email": "a@example.com", "password": "a-long-enough-password"}),
         ("delete", "/documents/00000000-0000-0000-0000-000000000000", None),
         ("post", "/alerts/00000000-0000-0000-0000-000000000000/investigate", None),
     ],
@@ -77,7 +77,7 @@ def test_guest_cannot_manage_the_system(guest, client, method, path, body):
 
 def test_admins_cannot_create_guests_by_hand(make_user, log_in, client):
     log_in(make_user("admin@example.com", Role.ADMIN).email)
-    body = {"email": "x@example.com", "password": "una-clave-bien-larga", "role": "guest"}
+    body = {"email": "x@example.com", "password": "a-long-enough-password", "role": "guest"}
 
     assert client.post("/users", json=body).status_code == 422
 
@@ -86,7 +86,7 @@ def test_guest_runs_the_demo_flow(app, guest, client):
     queued = []
     app.state.enqueue_investigation = queued.append
 
-    alert = client.post("/demo/incidents", json={"scenario": "cola"})
+    alert = client.post("/demo/incidents", json={"scenario": "queue"})
     investigation = client.get(f"/alerts/{alert.json()['id']}/investigations").json()[0]
 
     assert alert.status_code == 201
@@ -95,16 +95,16 @@ def test_guest_runs_the_demo_flow(app, guest, client):
 
 
 def test_guest_decides_only_on_demo_incidents(app, guest, client):
-    demo_alert = client.post("/demo/incidents", json={"scenario": "certificado"}).json()
+    demo_alert = client.post("/demo/incidents", json={"scenario": "certificate"}).json()
     with app.state.session_factory() as session:
         real, _ = alert_service.receive(
             session,
             source="monitor",
             external_id="real-1",
-            title="Alerta real",
+            title="Real alert",
             description="",
             severity=Severity.HIGH,
-            service="correo-worker",
+            service="email-worker",
         )
 
     foreign = proposal(app, real.id)
@@ -125,16 +125,16 @@ def test_guest_cannot_reject_real_proposals_or_approve_risky_ones(app, guest, cl
             session,
             source="monitor",
             external_id="real-2",
-            title="Alerta real",
+            title="Real alert",
             description="",
             severity=Severity.HIGH,
-            service="correo-worker",
+            service="email-worker",
         )
     real_proposal = proposal(app, real.id)
 
     assert client.post(f"/investigations/{real_proposal}/reject", json={}).status_code == 403
 
-    alert = client.post("/demo/incidents", json={"scenario": "certificado"}).json()
+    alert = client.post("/demo/incidents", json={"scenario": "certificate"}).json()
     with app.state.session_factory() as session:
         session.scalar(
             select(Investigation).where(Investigation.alert_id == alert["id"])
@@ -146,11 +146,11 @@ def test_guest_cannot_reject_real_proposals_or_approve_risky_ones(app, guest, cl
 
 
 def test_demo_incidents_are_limited_and_closed(guest, client, settings):
-    assert client.post("/demo/incidents", json={"scenario": "otro"}).status_code == 422
+    assert client.post("/demo/incidents", json={"scenario": "other"}).status_code == 422
     for _ in range(settings.demo_incidents_per_minute):
-        client.post("/demo/incidents", json={"scenario": "cola"})
+        client.post("/demo/incidents", json={"scenario": "queue"})
 
-    assert client.post("/demo/incidents", json={"scenario": "cola"}).status_code == 429
+    assert client.post("/demo/incidents", json={"scenario": "queue"}).status_code == 429
 
 
 def test_old_guests_are_removed(app, database):
@@ -166,5 +166,5 @@ def test_old_guests_are_removed(app, database):
 
 
 def test_demo_status_matches_the_incident():
-    assert status_for("demo", "cola-1a2b")["active_instances"] == 0
-    assert status_for("monitor", "cola-1a2b") is None
+    assert status_for("demo", "queue-1a2b")["active_instances"] == 0
+    assert status_for("monitor", "queue-1a2b") is None

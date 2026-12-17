@@ -27,7 +27,7 @@ AdminUser = Annotated[User, Depends(require_admin)]
 def find_document(document_id: UUID, db: DbDep) -> Document:
     document = document_repository.get(db, document_id)
     if document is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Documento no encontrado")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Document not found")
     return document
 
 
@@ -45,17 +45,17 @@ def upload_document(
 ):
     data = file.file.read(settings.max_upload_bytes + 1)
     if len(data) > settings.max_upload_bytes:
-        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "El archivo es demasiado grande")
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "The file is too large")
     try:
         document, created = document_service.upload(
             db, file.filename or "", data, user.id, request.app.state.enqueue_document
         )
     except document_service.UnsupportedFormat:
         raise HTTPException(
-            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Solo se admiten PDF, DOCX, TXT y Markdown"
+            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Only PDF, DOCX, TXT and Markdown are accepted"
         )
     except document_service.EmptyFile:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "El archivo está vacío")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "The file is empty")
     if not created:
         response.status_code = status.HTTP_200_OK
     return document

@@ -31,7 +31,7 @@ def run_question(
 
 
 def run_alert(factory: sessionmaker[Session], provider: LLMProvider, case: dict) -> dict:
-    # Cada caso fija su propio estado para que no contradiga a la alerta.
+    # Each case sets its own status so it does not contradict the alert.
     original = toolbox.simulated_status
     toolbox.simulated_status = lambda _: {"simulated": True, **case["status"]}
     try:

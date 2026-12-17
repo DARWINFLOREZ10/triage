@@ -8,9 +8,9 @@ from app.core.signatures import sign
 ALERT = {
     "source": "monitor",
     "external_id": "a-1",
-    "title": "Cola atascada",
+    "title": "Stuck queue",
     "severity": "high",
-    "service": "correo-worker",
+    "service": "email-worker",
 }
 
 
@@ -30,7 +30,7 @@ def test_signed_alert_is_stored(send):
     response = send()
 
     assert response.status_code == 202
-    assert response.json()["service"] == "correo-worker"
+    assert response.json()["service"] == "email-worker"
 
 
 def test_resending_does_not_duplicate(send, client, make_user, log_in):
@@ -46,7 +46,7 @@ def test_resending_does_not_duplicate(send, client, make_user, log_in):
 
 @pytest.mark.parametrize(
     "options",
-    [{"secret": "otra-clave-que-no-es-la-compartida-000"}, {"age": 600}, {"age": -600}],
+    [{"secret": "another-key-that-is-not-the-shared-one-00"}, {"age": 600}, {"age": -600}],
 )
 def test_bad_or_old_signatures_are_rejected(send, options):
     assert send(**options).status_code == 401

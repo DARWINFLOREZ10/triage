@@ -21,8 +21,8 @@ def by_meaning(session: Session, vector: list[float], limit: int) -> list[Result
 
 
 def by_words(session: Session, text: str, limit: int) -> list[Result]:
-    # Basta con que coincida una palabra: una pregunta rara vez coincide completa.
-    all_words = cast(func.plainto_tsquery("spanish", text), Text)
+    # Any matching word is enough: a whole question rarely matches.
+    all_words = cast(func.plainto_tsquery("english", text), Text)
     any_word = cast(func.replace(all_words, "&", "|"), TSQUERY)
     query = (
         _ready_chunks()

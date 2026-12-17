@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { onSessionExpired, send } from "./client";
 
-describe("sesión caducada", () => {
+describe("expired session", () => {
   const listener = vi.fn();
   onSessionExpired(listener);
 
@@ -12,16 +12,16 @@ describe("sesión caducada", () => {
   });
 
   const answer401 = () =>
-    vi.stubGlobal("fetch", async () => Response.json({ detail: "Sesión no válida" }, { status: 401 }));
+    vi.stubGlobal("fetch", async () => Response.json({ detail: "Invalid session" }, { status: 401 }));
 
-  it("avisa cuando el servidor deja de reconocer la sesión", async () => {
+  it("notifies when the server stops recognising the session", async () => {
     answer401();
 
-    await expect(send("/alerts")).rejects.toThrow("Sesión no válida");
+    await expect(send("/alerts")).rejects.toThrow("Invalid session");
     expect(listener).toHaveBeenCalledOnce();
   });
 
-  it("no avisa por una clave incorrecta", async () => {
+  it("stays quiet on a wrong password", async () => {
     answer401();
 
     await expect(send("/auth/login")).rejects.toThrow();

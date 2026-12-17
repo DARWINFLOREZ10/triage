@@ -8,7 +8,7 @@ import { useChat } from "./features/chat/useChat";
 import { DocumentsPage } from "./features/documents/DocumentsPage";
 import { IncidentsPage } from "./features/incidents/IncidentsPage";
 
-const TABS = ["Incidentes", "Preguntar", "Manuales"] as const;
+const TABS = ["Incidents", "Ask", "Runbooks"] as const;
 
 export function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -35,7 +35,7 @@ export function App() {
     setUser(null);
   }
 
-  if (!demo || !checked) return <p className="muted center">Cargando…</p>;
+  if (!demo || !checked) return <p className="muted center">Loading…</p>;
   if (!user) {
     const enter = (next: User) => {
       setExpired(false);
@@ -47,8 +47,8 @@ export function App() {
 }
 
 function Workspace({ user, demo, onLogOut }: { user: User; demo: Demo; onLogOut: () => void }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Incidentes");
-  // Vive aquí para que la conversación no se pierda al cambiar de pestaña.
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Incidents");
+  // Lives here so the conversation survives switching tabs.
   const chat = useChat();
 
   return (
@@ -62,18 +62,18 @@ function Workspace({ user, demo, onLogOut }: { user: User; demo: Demo; onLogOut:
             </button>
           ))}
         </nav>
-        <span className="muted small">{user.role === "guest" ? "Invitado" : user.email}</span>
-        <button onClick={onLogOut}>Salir</button>
+        <span className="muted small">{user.role === "guest" ? "Guest" : user.email}</span>
+        <button onClick={onLogOut}>Sign out</button>
       </header>
       {user.role === "guest" && (
         <p className="notice">
-          Demo con datos ficticios y acciones simuladas. No escribas información personal.
+          Demo with fictional data and simulated actions. Do not type personal information.
         </p>
       )}
       <main>
-        {tab === "Incidentes" && <IncidentsPage user={user} demo={demo} />}
-        {tab === "Preguntar" && <ChatPage chat={chat} />}
-        {tab === "Manuales" && <DocumentsPage user={user} />}
+        {tab === "Incidents" && <IncidentsPage user={user} demo={demo} />}
+        {tab === "Ask" && <ChatPage chat={chat} />}
+        {tab === "Runbooks" && <DocumentsPage user={user} />}
       </main>
     </>
   );

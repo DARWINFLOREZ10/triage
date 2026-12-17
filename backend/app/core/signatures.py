@@ -10,7 +10,7 @@ def sign(secret: str, timestamp: str, body: bytes) -> str:
 def is_valid(
     secret: str, timestamp: str, body: bytes, signature: str, tolerance_seconds: int
 ) -> bool:
-    """La marca de tiempo va firmada para que una petición capturada no sirva más tarde."""
+    """The timestamp is signed so that a captured request cannot be replayed later."""
     if not timestamp.isdecimal() or abs(time() - int(timestamp)) > tolerance_seconds:
         return False
     return hmac.compare_digest(sign(secret, timestamp, body).encode(), signature.encode())

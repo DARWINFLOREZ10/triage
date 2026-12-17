@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { get, messageOf } from "./client";
 
-/** Carga un recurso y lo vuelve a pedir cada `interval` milisegundos. */
+/** Loads a resource and fetches it again every `interval` milliseconds. */
 export function usePolling<T>(path: string | null, interval = 3000) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");

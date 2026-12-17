@@ -7,7 +7,7 @@ NEW_USER = {"email": "nueva@example.com", "password": PASSWORD}
 def test_login_sets_a_protected_cookie(make_user, log_in):
     make_user()
 
-    response = log_in("OPERADOR@example.com")
+    response = log_in("OPERATOR@example.com")
 
     assert response.status_code == 200
     cookie = response.headers["set-cookie"].lower()
@@ -51,7 +51,7 @@ def test_logout_ends_the_session(make_user, log_in, client):
 
 
 def test_forged_cookie_is_rejected(client):
-    client.cookies.set("session", "no-es-un-token")
+    client.cookies.set("session", "not-a-token")
 
     assert client.get("/auth/me").status_code == 401
 
@@ -86,8 +86,8 @@ def test_admin_creates_a_user_once(make_user, log_in, client):
 
 def test_validation_errors_do_not_echo_the_password(client):
     response = client.post(
-        "/auth/login", json={"email": "no-es-correo", "password": "valor-reservado"}
+        "/auth/login", json={"email": "not-an-email", "password": "reserved-value"}
     )
 
     assert response.status_code == 422
-    assert "valor-reservado" not in response.text
+    assert "reserved-value" not in response.text

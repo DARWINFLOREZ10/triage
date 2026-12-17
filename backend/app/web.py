@@ -1,4 +1,4 @@
-"""Sitio publicado: la interfaz en la raíz y la API en /api, en un solo origen."""
+"""Published site: the interface at the root and the API under /api, on a single origin."""
 
 from pathlib import Path
 

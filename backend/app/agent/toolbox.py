@@ -27,14 +27,14 @@ TEXT = {"type": "string"}
 TOOLS = [
     ToolSpec(
         "search_manuals",
-        "Busca en los manuales de incidentes.",
+        "Searches the incident runbooks.",
         _schema({"query": TEXT}, ["query"]),
     ),
-    ToolSpec("get_service_status", "Estado actual del servicio afectado.", _schema({}, [])),
-    ToolSpec("list_recent_alerts", "Alertas anteriores del mismo servicio.", _schema({}, [])),
+    ToolSpec("get_service_status", "Current status of the affected service.", _schema({}, [])),
+    ToolSpec("list_recent_alerts", "Earlier alerts from the same service.", _schema({}, [])),
     ToolSpec(
         "propose_action",
-        "Termina proponiendo una acción respaldada por los manuales. "
+        "Finishes by proposing an action backed by the runbooks. "
         + " ".join(f"{action}: {text}." for action, text in DESCRIPTIONS.items()),
         _schema(
             {
@@ -47,14 +47,14 @@ TOOLS = [
     ),
     ToolSpec(
         "no_action",
-        "Termina sin proponer nada porque los manuales no respaldan ninguna acción.",
+        "Finishes without a proposal because the runbooks do not support any action.",
         _schema({"reason": TEXT}, ["reason"]),
     ),
 ]
 
 
 def simulated_status(service: str) -> dict:
-    """No hay servidores reales: los valores son ficticios y estables por servicio."""
+    """There are no real servers: the values are made up and stable per service."""
     seed = sha256(service.encode()).digest()
     return {
         "simulated": True,
@@ -96,7 +96,7 @@ class Toolbox:
     def _search_manuals(self, arguments: dict) -> dict:
         query = str(arguments.get("query", "")).strip()[:MAX_TEXT]
         if not query:
-            return {"error": "Falta la consulta"}
+            return {"error": "The query is missing"}
         results = []
         for fragment in self.search(query):
             number = self._remember(fragment)
@@ -106,7 +106,7 @@ class Toolbox:
         return {"fragments": results}
 
     def _remember(self, fragment: Fragment) -> int:
-        """Numera cada fragmento una sola vez a lo largo de toda la investigación."""
+        """Numbers each fragment only once across the whole investigation."""
         for known in self.fragments:
             if (known.document_id, known.text) == (fragment.document_id, fragment.text):
                 return known.number
@@ -120,12 +120,12 @@ class Toolbox:
         try:
             action = Action(arguments.get("action"))
         except ValueError:
-            return {"error": "Esa acción no está en la lista permitida"}
+            return {"error": "That action is not in the allowed list"}
         citations = arguments.get("citations")
         numbers = set(citations) if isinstance(citations, list) else set()
         sources = [f for f in self.fragments if f.number in numbers]
         if not sources:
-            return {"error": "Cita al menos un fragmento obtenido con search_manuals"}
+            return {"error": "Cite at least one fragment returned by search_manuals"}
         reason = str(arguments.get("reason", ""))[:MAX_TEXT]
         self.outcome = Outcome(action, reason, sources)
         return {"accepted": True}

@@ -18,7 +18,7 @@ jobs:
         env:
           POSTGRES_USER: triage
           POSTGRES_DB: triage
-          # Base desechable: la clave solo existe durante la ejecución.
+          # Throwaway database: the password only exists during the run.
           POSTGRES_PASSWORD: ci-${{ github.run_id }}
         ports: ["5433:5432"]
         options: >-
@@ -34,7 +34,7 @@ jobs:
           --health-retries 10
     env:
       POSTGRES_PASSWORD: ci-${{ github.run_id }}
-      JWT_SECRET: ci-${{ github.run_id }}-solo-para-pruebas-automaticas
+      JWT_SECRET: ci-${{ github.run_id }}-automated-tests-only
     defaults:
       run:
         working-directory: backend
@@ -47,7 +47,7 @@ jobs:
           cache-dependency-path: backend/requirements*.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest -q
-      # Falla si los modelos cambiaron sin su migración.
+      # Fails if the models changed without a migration.
       - run: alembic upgrade head && alembic check
 
   frontend:

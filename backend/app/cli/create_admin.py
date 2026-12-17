@@ -10,10 +10,10 @@ from app.services import user_service
 
 
 def main() -> None:
-    email = input("Correo: ")
-    password = getpass("Contraseña (mínimo 12 caracteres): ")
-    if password != getpass("Repite la contraseña: "):
-        raise SystemExit("Las contraseñas no coinciden.")
+    email = input("Email: ")
+    password = getpass("Password (at least 12 characters): ")
+    if password != getpass("Repeat the password: "):
+        raise SystemExit("The passwords do not match.")
 
     try:
         data = UserCreate(email=email, password=password, role=Role.ADMIN)
@@ -25,8 +25,8 @@ def main() -> None:
         try:
             user_service.create_user(session, data.email, data.password, data.role)
         except user_service.EmailAlreadyExists:
-            raise SystemExit("Ese correo ya está registrado.")
-    print("Administrador creado.")
+            raise SystemExit("That email is already registered.")
+    print("Administrator created.")
 
 
 if __name__ == "__main__":

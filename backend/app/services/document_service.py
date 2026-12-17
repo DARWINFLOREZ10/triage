@@ -31,7 +31,7 @@ def clean_filename(filename: str) -> str:
 def upload(
     session: Session, filename: str, data: bytes, user_id: UUID, enqueue: Enqueue
 ) -> tuple[Document, bool]:
-    """Devuelve el documento y si es nuevo. El mismo contenido no se guarda dos veces."""
+    """Returns the document and whether it is new. Identical content is stored once."""
     filename = clean_filename(filename)
     if extension_of(filename) not in SUPPORTED_EXTENSIONS:
         raise UnsupportedFormat
@@ -55,7 +55,7 @@ def upload(
     try:
         session.commit()
     except IntegrityError:
-        # Otra petición subió el mismo archivo al mismo tiempo.
+        # Another request uploaded the same file at the same time.
         session.rollback()
         return document_repository.get_by_hash(session, digest), False
     enqueue(document.id)

@@ -49,7 +49,7 @@ def start_turn(
 def answer(
     session_factory: sessionmaker[Session], provider: LLMProvider, turn: Turn, limit: int
 ) -> Iterator[tuple[str, dict]]:
-    """Genera los eventos `token`, `done` o `error` de una respuesta."""
+    """Yields the `token`, `done` or `error` events of an answer."""
     try:
         fragments = _find_fragments(session_factory, provider, turn, limit)
         if not fragments:
@@ -68,16 +68,16 @@ def answer(
         text, cited = check_citations("".join(parts), fragments)
         yield "done", _save(session_factory, turn, text or NO_ANSWER, cited)
     except TransientLLMError:
-        yield "error", {"detail": "La IA está ocupada. Intenta de nuevo en un momento."}
+        yield "error", {"detail": "The AI is busy. Try again in a moment."}
     except PermanentLLMError:
-        yield "error", {"detail": "La IA no está disponible. Revisa la configuración."}
+        yield "error", {"detail": "The AI is not available. Check the configuration."}
 
 
 def _find_fragments(
     session_factory: sessionmaker[Session], provider: LLMProvider, turn: Turn, limit: int
 ) -> list[Fragment]:
     previous = [m.content for m in turn.history if m.role == MessageRole.USER][-1:]
-    # La pregunta anterior da contexto a repreguntas como "¿y si no funciona?".
+    # The previous question gives context to follow-ups such as "what if that fails?".
     query = " ".join([*previous, turn.question])
     with recorded_call(session_factory, "embed_query", provider.embedding_model, turn.user_id):
         vector = provider.embed_query(query)
@@ -111,6 +111,6 @@ def _save(
         "conversation_id": str(turn.conversation_id),
         "answer": text,
         "sources": sources,
-        # Falso cuando la respuesta no se apoya en ningún documento.
+        # False when the answer is not backed by any document.
         "grounded": bool(sources),
     }
