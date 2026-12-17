@@ -62,12 +62,14 @@ export function InvestigationView({ alert, investigation, user, onChange }: Prop
               <p className="muted">Esta acción solo la puede aprobar un administrador.</p>
             ) : (
               <>
-                <input
-                  value={note}
-                  onChange={(event) => setNote(event.target.value)}
-                  placeholder="Comentario (opcional)"
-                  maxLength={500}
-                />
+                {user.role !== "guest" && (
+                  <input
+                    value={note}
+                    onChange={(event) => setNote(event.target.value)}
+                    placeholder="Comentario (opcional)"
+                    maxLength={500}
+                  />
+                )}
                 <div className="row">
                   <button className="primary" onClick={() => void decide("approve")}>
                     Aprobar

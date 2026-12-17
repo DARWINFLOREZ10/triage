@@ -6,6 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from kombu.exceptions import OperationalError
 from pydantic import ValidationError
 
+from app.api.client_ip import client_ip
 from app.api.dependencies import DbDep, SettingsDep
 from app.api.schemas import AlertIn, AlertOut
 from app.core import signatures
@@ -19,9 +20,8 @@ router = APIRouter(prefix="/webhooks", tags=["webhooks"])
 
 
 async def read_signed_alert(request: Request, settings: SettingsDep) -> AlertIn:
-    client_ip = request.client.host if request.client else "unknown"
     limiter = AttemptLimiter(request.app.state.redis, settings.alerts_per_minute, 60)
-    if not limiter.allow(f"webhook:{client_ip}"):
+    if not limiter.allow(f"webhook:{client_ip(request)}"):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Demasiadas peticiones")
 
     secret = settings.alert_webhook_secret.get_secret_value()

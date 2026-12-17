@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Request, Response, status
 
+from app.api.client_ip import client_ip
 from app.api.dependencies import SESSION_COOKIE, CurrentUser, DbDep, LimiterDep, SettingsDep
 from app.api.schemas import LoginRequest, UserOut
 from app.core.config import Settings
@@ -20,8 +21,7 @@ def login(
     settings: SettingsDep,
     limiter: LimiterDep,
 ):
-    client_ip = request.client.host if request.client else "unknown"
-    attempt_key = f"{client_ip}:{data.email.lower()}"
+    attempt_key = f"{client_ip(request)}:{data.email.lower()}"
     if not limiter.allow(attempt_key):
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS, "Demasiados intentos. Intenta más tarde."
@@ -42,11 +42,10 @@ def enter_as_guest(request: Request, response: Response, db: DbDep, settings: Se
     if not settings.demo_mode:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "La demo no está activa")
 
-    client_ip = request.client.host if request.client else "unknown"
     redis = request.app.state.redis
     per_ip = AttemptLimiter(redis, settings.guests_per_hour_per_ip, 3600)
     per_day = AttemptLimiter(redis, settings.guests_per_day, 86400)
-    if not (per_ip.allow(f"guest:{client_ip}") and per_day.allow("guest:all")):
+    if not (per_ip.allow(f"guest:{client_ip(request)}") and per_day.allow("guest:all")):
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS, "La demo está muy solicitada. Intenta más tarde."
         )

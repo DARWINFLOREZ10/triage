@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     postgres_host: str = "localhost"
     postgres_port: int = 5433
     postgres_db: str = "triage"
+    # En una base remota usar "verify-full", que además comprueba el certificado.
+    postgres_sslmode: Literal["prefer", "require", "verify-full"] = "prefer"
+    # Proxies propios delante de la API. Con 0 se ignora X-Forwarded-For.
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
     redis_url: str = "redis://localhost:6380/0"
 
     jwt_secret: SecretStr = Field(min_length=32)
@@ -51,6 +55,9 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> URL:
+        query = {"sslmode": self.postgres_sslmode}
+        if self.postgres_sslmode == "verify-full":
+            query["sslrootcert"] = "system"
         return URL.create(
             "postgresql+psycopg",
             username=self.postgres_user,
@@ -58,6 +65,7 @@ class Settings(BaseSettings):
             host=self.postgres_host,
             port=self.postgres_port,
             database=self.postgres_db,
+            query=query,
         )
 
 

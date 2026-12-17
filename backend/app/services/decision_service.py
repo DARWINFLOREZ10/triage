@@ -89,4 +89,5 @@ def _record(
     investigation.status = status
     investigation.decided_by = user.id
     investigation.decided_at = datetime.now(UTC)
-    investigation.decision_note = note or None
+    # Los comentarios se ven en la API: un visitante anónimo no puede dejar texto.
+    investigation.decision_note = None if user.role == Role.GUEST else note or None

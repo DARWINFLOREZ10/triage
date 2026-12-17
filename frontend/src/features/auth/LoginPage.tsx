@@ -3,7 +3,13 @@ import { useState } from "react";
 import { messageOf, post } from "../../api/client";
 import type { Demo, User } from "../../api/types";
 
-export function LoginPage({ demo, onEnter }: { demo: Demo; onEnter: (user: User) => void }) {
+interface Props {
+  demo: Demo;
+  expired: boolean;
+  onEnter: (user: User) => void;
+}
+
+export function LoginPage({ demo, expired, onEnter }: Props) {
   const [error, setError] = useState("");
 
   async function enter(request: Promise<User>) {
@@ -28,6 +34,8 @@ export function LoginPage({ demo, onEnter }: { demo: Demo; onEnter: (user: User)
         Un agente de IA investiga incidentes, cita los manuales y espera tu aprobación antes de
         actuar.
       </p>
+
+      {expired && <p role="status">Tu sesión caducó. Entra de nuevo.</p>}
 
       {demo.enabled && (
         <section className="card">

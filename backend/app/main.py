@@ -14,7 +14,7 @@ from app.api import (
     webhooks,
 )
 from app.api.errors import validation_error_handler
-from app.api.middleware import limit_upload_size
+from app.api.middleware import limit_body_size
 from app.core.config import Settings, get_settings
 from app.data.database import create_session_factory
 from app.llm.factory import create_provider
@@ -50,7 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.enqueue_execution = lambda investigation_id: celery.send_task(
         EXECUTE_ACTION, args=[str(investigation_id)]
     )
-    app.middleware("http")(limit_upload_size)
+    app.middleware("http")(limit_body_size)
     app.add_exception_handler(RequestValidationError, validation_error_handler)
 
     for module in (health, auth, users, documents, conversations, alerts, webhooks, investigations, demo):

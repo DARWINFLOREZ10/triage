@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { get, post } from "./api/client";
+import { get, onSessionExpired, post } from "./api/client";
 import type { Demo, User } from "./api/types";
 import { LoginPage } from "./features/auth/LoginPage";
 import { ChatPage } from "./features/chat/ChatPage";
@@ -14,8 +14,13 @@ export function App() {
   const [user, setUser] = useState<User | null>(null);
   const [demo, setDemo] = useState<Demo | null>(null);
   const [checked, setChecked] = useState(false);
+  const [expired, setExpired] = useState(false);
 
   useEffect(() => {
+    onSessionExpired(() => {
+      setUser(null);
+      setExpired(true);
+    });
     void get<Demo>("/demo")
       .then(setDemo)
       .catch(() => setDemo({ enabled: false, scenarios: [] }));
@@ -31,7 +36,13 @@ export function App() {
   }
 
   if (!demo || !checked) return <p className="muted center">Cargando…</p>;
-  if (!user) return <LoginPage demo={demo} onEnter={setUser} />;
+  if (!user) {
+    const enter = (next: User) => {
+      setExpired(false);
+      setUser(next);
+    };
+    return <LoginPage demo={demo} expired={expired} onEnter={enter} />;
+  }
   return <Workspace key={user.id} user={user} demo={demo} onLogOut={() => void logOut()} />;
 }
 

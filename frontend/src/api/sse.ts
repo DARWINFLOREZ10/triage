@@ -1,3 +1,5 @@
+export class InterruptedStream extends Error {}
+
 export interface ServerEvent {
   event: string;
   data: unknown;
@@ -15,14 +17,20 @@ export function parseEvents(buffer: string): { events: ServerEvent[]; rest: stri
   return { events, rest };
 }
 
+/** Falla si la respuesta termina sin un evento `done` o `error`. */
 export async function readEvents(response: Response, onEvent: (event: ServerEvent) => void) {
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
+  let finished = false;
   for (;;) {
     const { value, done } = await reader.read();
-    if (done) return;
+    if (done) break;
     const parsed = parseEvents(buffer + value);
     buffer = parsed.rest;
-    parsed.events.forEach(onEvent);
+    for (const event of parsed.events) {
+      finished ||= event.event === "done" || event.event === "error";
+      onEvent(event);
+    }
   }
+  if (!finished) throw new InterruptedStream();
 }
