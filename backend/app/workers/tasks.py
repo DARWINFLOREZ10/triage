@@ -5,8 +5,8 @@ from celery import shared_task
 
 from app.core.config import get_settings
 from app.data.database import create_session_factory
-from app.llm.embeddings import PermanentLLMError, TransientLLMError
-from app.llm.gemini import GeminiEmbeddings
+from app.llm.factory import create_provider
+from app.llm.provider import PermanentLLMError, TransientLLMError
 from app.services import ingestion_service
 from app.workers.celery_app import PROCESS_DOCUMENT
 
@@ -27,10 +27,8 @@ def process_document(task, document_id: str) -> None:
     identifier = UUID(document_id)
     settings = get_settings()
     try:
-        embedder = GeminiEmbeddings(
-            settings.gemini_api_key.get_secret_value(), settings.embedding_model
-        )
-        ingestion_service.process(session_factory(), identifier, embedder)
+        provider = create_provider(settings)
+        ingestion_service.process(session_factory(), identifier, provider)
     except TransientLLMError as error:
         if task.request.retries >= MAX_RETRIES:
             ingestion_service.mark_failed(session_factory(), identifier, str(error))

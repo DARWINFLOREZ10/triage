@@ -4,15 +4,16 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.data import document_repository
 from app.data.models import Chunk, DocumentStatus
-from app.llm.embeddings import EmbeddingProvider, PermanentLLMError
+from app.llm.provider import LLMProvider, PermanentLLMError
 from app.retrieval.chunking import split_text
 from app.retrieval.extraction import UnreadableDocument, extract_text
+from app.services.llm_log import recorded_call
 
 FINISHED = (DocumentStatus.READY, DocumentStatus.FAILED)
 
 
 def process(
-    session_factory: sessionmaker[Session], document_id: UUID, embedder: EmbeddingProvider
+    session_factory: sessionmaker[Session], document_id: UUID, provider: LLMProvider
 ) -> None:
     """Puede ejecutarse varias veces para el mismo documento sin duplicar fragmentos."""
     with session_factory() as session:
@@ -20,12 +21,13 @@ def process(
         if document is None or document.status in FINISHED:
             return
         document.status = DocumentStatus.PROCESSING
-        filename, content = document.filename, document.content
+        filename, content, owner = document.filename, document.content, document.uploaded_by
         session.commit()
 
     try:
         texts = split_text(extract_text(filename, content))
-        vectors = embedder.embed_documents(texts)
+        with recorded_call(session_factory, "embed_documents", provider.embedding_model, owner):
+            vectors = provider.embed_documents(texts)
     except (UnreadableDocument, PermanentLLMError) as error:
         mark_failed(session_factory, document_id, str(error))
         return

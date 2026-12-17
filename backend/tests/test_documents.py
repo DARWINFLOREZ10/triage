@@ -4,8 +4,8 @@ import pytest
 
 from app.data import document_repository
 from app.data.models import DocumentStatus, Role
-from app.llm.embeddings import PermanentLLMError, TransientLLMError
-from app.llm.fake import FakeEmbeddings
+from app.llm.provider import PermanentLLMError, TransientLLMError
+from app.llm.fake import FakeProvider
 from app.services import ingestion_service
 
 MANUAL = ("manual.md", b"# Cola atascada\n\nReiniciar los workers.")
@@ -37,7 +37,7 @@ def test_upload_is_queued_as_pending(client, admin, queue):
 
 def test_same_content_is_stored_once(app, client, admin, queue):
     first = upload(client)
-    ingestion_service.process(app.state.session_factory, queue[0], FakeEmbeddings())
+    ingestion_service.process(app.state.session_factory, queue[0], FakeProvider())
 
     second = upload(client, name="copia.md")
 
@@ -50,7 +50,7 @@ def test_processing_twice_does_not_duplicate_chunks(app, client, admin, queue):
     document_id = upload(client).json()["id"]
 
     for _ in range(2):
-        ingestion_service.process(app.state.session_factory, queue[0], FakeEmbeddings())
+        ingestion_service.process(app.state.session_factory, queue[0], FakeProvider())
 
     detail = client.get(f"/documents/{document_id}").json()
     assert detail["status"] == "ready"
@@ -61,18 +61,18 @@ def test_processing_twice_does_not_duplicate_chunks(app, client, admin, queue):
 
 def test_temporary_failure_can_be_retried(app, client, admin, queue):
     document_id = upload(client).json()["id"]
-    failing = FakeEmbeddings(TransientLLMError("saturado"))
+    failing = FakeProvider(failure=TransientLLMError("saturado"))
 
     with pytest.raises(TransientLLMError):
         ingestion_service.process(app.state.session_factory, queue[0], failing)
-    ingestion_service.process(app.state.session_factory, queue[0], FakeEmbeddings())
+    ingestion_service.process(app.state.session_factory, queue[0], FakeProvider())
 
     assert client.get(f"/documents/{document_id}").json()["status"] == "ready"
 
 
 def test_permanent_failure_is_recorded_and_can_be_uploaded_again(app, client, admin, queue):
     document_id = upload(client).json()["id"]
-    failing = FakeEmbeddings(PermanentLLMError("clave no válida"))
+    failing = FakeProvider(failure=PermanentLLMError("clave no válida"))
 
     ingestion_service.process(app.state.session_factory, queue[0], failing)
 

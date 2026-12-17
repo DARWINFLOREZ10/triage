@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr = SecretStr("")
     embedding_model: str = "gemini-embedding-001"
     max_upload_bytes: int = 5 * 1024 * 1024
+    generation_model: str = "gemini-3.5-flash-lite"
+    chat_questions_per_minute: int = 10
+    search_limit: int = 5
 
     @property
     def database_url(self) -> URL:

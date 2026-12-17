@@ -2,11 +2,12 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from redis import Redis
 
-from app.api import auth, documents, health, users
+from app.api import auth, conversations, documents, health, users
 from app.api.errors import validation_error_handler
 from app.api.middleware import limit_upload_size
 from app.core.config import Settings, get_settings
 from app.data.database import create_session_factory
+from app.llm.factory import create_provider
 from app.workers.celery_app import PROCESS_DOCUMENT, create_celery
 
 
@@ -23,6 +24,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.session_factory = create_session_factory(settings.database_url)
     app.state.redis = Redis.from_url(settings.redis_url)
+    app.state.create_provider = lambda: create_provider(settings)
     celery = create_celery(settings)
     app.state.enqueue_document = lambda document_id: celery.send_task(
         PROCESS_DOCUMENT, args=[str(document_id)]
@@ -30,6 +32,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.middleware("http")(limit_upload_size)
     app.add_exception_handler(RequestValidationError, validation_error_handler)
 
-    for module in (health, auth, users, documents):
+    for module in (health, auth, users, documents, conversations):
         app.include_router(module.router)
     return app

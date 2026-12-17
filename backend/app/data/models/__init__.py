@@ -1,4 +1,17 @@
+from app.data.models.conversation import Conversation, Message, MessageRole
 from app.data.models.document import EMBEDDING_DIMENSIONS, Chunk, Document, DocumentStatus
+from app.data.models.llm_call import LlmCall
 from app.data.models.user import Role, User
 
-__all__ = ["EMBEDDING_DIMENSIONS", "Chunk", "Document", "DocumentStatus", "Role", "User"]
+__all__ = [
+    "EMBEDDING_DIMENSIONS",
+    "Chunk",
+    "Conversation",
+    "Document",
+    "DocumentStatus",
+    "LlmCall",
+    "Message",
+    "MessageRole",
+    "Role",
+    "User",
+]

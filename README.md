@@ -4,7 +4,7 @@ Asistente de respuesta a incidentes. Recibe una alerta, busca en manuales y caso
 
 ## Estado
 
-En construcción. Incluye usuarios con roles (administrador y operador), inicio de sesión y carga de documentos (PDF, DOCX, TXT y Markdown, hasta 5 MB) procesados en segundo plano.
+En construcción. Incluye usuarios con roles (administrador y operador), inicio de sesión y carga de documentos (PDF, DOCX, TXT y Markdown, hasta 5 MB) procesados en segundo plano, y preguntas sobre esos documentos con búsqueda híbrida (significado y palabras), respuesta por partes y citas verificadas.
 
 ## Requisitos
 
@@ -37,6 +37,8 @@ cd backend
 ```
 
 Los manuales de `samples/` son ficticios y sirven para probar. En el plan gratuito de Gemini, Google puede usar lo que se envía: no subir documentos reales.
+
+Las preguntas se envían a `POST /conversations/ask`. La respuesta llega como Server-Sent Events: varios `token` y un `done` con las fuentes.
 
 ## Pruebas
 
