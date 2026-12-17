@@ -1,16 +1,19 @@
+import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.exceptions import RequestValidationError
+from kombu.exceptions import OperationalError
 from pydantic import ValidationError
 
 from app.api.dependencies import DbDep, SettingsDep
 from app.api.schemas import AlertIn, AlertOut
 from app.core import signatures
 from app.core.rate_limit import AttemptLimiter
-from app.services import alert_service
+from app.services import alert_service, investigation_service
 
 MAX_BODY_BYTES = 16 * 1024
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/webhooks", tags=["webhooks"])
 
@@ -50,9 +53,21 @@ async def read_signed_alert(request: Request, settings: SettingsDep) -> AlertIn:
 
 @router.post("/alerts", response_model=AlertOut, status_code=status.HTTP_202_ACCEPTED)
 def receive_alert(
-    data: Annotated[AlertIn, Depends(read_signed_alert)], response: Response, db: DbDep
+    data: Annotated[AlertIn, Depends(read_signed_alert)],
+    request: Request,
+    response: Response,
+    db: DbDep,
+    settings: SettingsDep,
 ):
     alert, created = alert_service.receive(db, **data.model_dump())
     if not created:
         response.status_code = status.HTTP_200_OK
+        return alert
+    try:
+        investigation_service.request(
+            db, alert.id, request.app.state.enqueue_investigation, settings.investigations_per_day
+        )
+    except (investigation_service.DailyLimitReached, OperationalError):
+        # La alerta queda guardada y se puede investigar más tarde.
+        logger.warning("Alerta %s recibida sin investigar", alert.id)
     return alert

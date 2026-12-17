@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from functools import lru_cache
 from uuid import UUID
 
@@ -6,9 +7,9 @@ from celery import shared_task
 from app.core.config import get_settings
 from app.data.database import create_session_factory
 from app.llm.factory import create_provider
-from app.llm.provider import PermanentLLMError, TransientLLMError
-from app.services import ingestion_service
-from app.workers.celery_app import PROCESS_DOCUMENT
+from app.llm.provider import LLMProvider, PermanentLLMError, TransientLLMError
+from app.services import ingestion_service, investigation_service
+from app.workers.celery_app import INVESTIGATE_ALERT, PROCESS_DOCUMENT
 
 MAX_RETRIES = 5
 
@@ -22,20 +23,39 @@ def session_factory():
     return create_session_factory(get_settings().database_url)
 
 
-@shared_task(name=PROCESS_DOCUMENT, bind=True, max_retries=MAX_RETRIES)
-def process_document(task, document_id: str) -> None:
-    identifier = UUID(document_id)
-    settings = get_settings()
+def run_with_retries(
+    task,
+    identifier: UUID,
+    job: Callable[..., None],
+    mark_failed: Callable[..., None],
+) -> None:
     try:
-        provider = create_provider(settings)
-        ingestion_service.process(session_factory(), identifier, provider)
+        provider: LLMProvider = create_provider(get_settings())
+        job(session_factory(), identifier, provider)
     except TransientLLMError as error:
         if task.request.retries >= MAX_RETRIES:
-            ingestion_service.mark_failed(session_factory(), identifier, str(error))
+            mark_failed(session_factory(), identifier, str(error))
             return
         raise task.retry(exc=error, countdown=retry_delay(task.request.retries))
     except PermanentLLMError as error:
-        ingestion_service.mark_failed(session_factory(), identifier, str(error))
+        mark_failed(session_factory(), identifier, str(error))
     except Exception:
-        ingestion_service.mark_failed(session_factory(), identifier, "Error interno")
+        mark_failed(session_factory(), identifier, "Error interno")
         raise
+
+
+@shared_task(name=PROCESS_DOCUMENT, bind=True, max_retries=MAX_RETRIES)
+def process_document(task, document_id: str) -> None:
+    run_with_retries(
+        task, UUID(document_id), ingestion_service.process, ingestion_service.mark_failed
+    )
+
+
+@shared_task(name=INVESTIGATE_ALERT, bind=True, max_retries=MAX_RETRIES)
+def investigate_alert(task, investigation_id: str) -> None:
+    run_with_retries(
+        task,
+        UUID(investigation_id),
+        investigation_service.run,
+        investigation_service.mark_failed,
+    )

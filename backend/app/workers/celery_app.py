@@ -3,6 +3,7 @@ from celery import Celery
 from app.core.config import Settings
 
 PROCESS_DOCUMENT = "documents.process"
+INVESTIGATE_ALERT = "alerts.investigate"
 
 
 def create_celery(settings: Settings) -> Celery:

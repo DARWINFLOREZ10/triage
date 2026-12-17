@@ -1,27 +1,15 @@
 from collections.abc import Iterator
-from contextlib import contextmanager
 
-import httpx
 from google import genai
-from google.genai import errors, types
+from google.genai import types
 
 from app.data.models import EMBEDDING_DIMENSIONS
-from app.llm.provider import PermanentLLMError, TransientLLMError, Usage
+from app.llm.errors import translated_errors
+from app.llm.gemini_agent import GeminiAgentSession
+from app.llm.provider import PermanentLLMError, ToolSpec, Usage
 
 BATCH_SIZE = 50
 TIMEOUT_MILLISECONDS = 60_000
-
-
-@contextmanager
-def translated_errors():
-    try:
-        yield
-    except errors.APIError as error:
-        temporary = error.code == 429 or error.code >= 500
-        failure = TransientLLMError if temporary else PermanentLLMError
-        raise failure(f"Gemini respondió con el código {error.code}") from error
-    except httpx.HTTPError as error:
-        raise TransientLLMError("No se pudo conectar con Gemini") from error
 
 
 class GeminiProvider:
@@ -58,6 +46,9 @@ class GeminiProvider:
                     )
                 if part.text:
                     yield part.text
+
+    def start_agent(self, system: str, task: str, tools: list[ToolSpec]) -> GeminiAgentSession:
+        return GeminiAgentSession(self.client, self.generation_model, system, task, tools)
 
     def _embed(self, texts: list[str], task_type: str) -> list[list[float]]:
         config = types.EmbedContentConfig(

@@ -1,4 +1,4 @@
-from app.workers.celery_app import PROCESS_DOCUMENT, create_celery
+from app.workers.celery_app import INVESTIGATE_ALERT, PROCESS_DOCUMENT, create_celery
 from app.workers.tasks import retry_delay
 
 
@@ -7,7 +7,7 @@ def test_processing_task_is_registered(settings):
 
     celery.loader.import_default_modules()
 
-    assert PROCESS_DOCUMENT in celery.tasks
+    assert {PROCESS_DOCUMENT, INVESTIGATE_ALERT} <= set(celery.tasks)
 
 
 def test_retry_delay_grows_up_to_a_limit():

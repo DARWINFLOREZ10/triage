@@ -8,7 +8,7 @@ from app.api.middleware import limit_upload_size
 from app.core.config import Settings, get_settings
 from app.data.database import create_session_factory
 from app.llm.factory import create_provider
-from app.workers.celery_app import PROCESS_DOCUMENT, create_celery
+from app.workers.celery_app import INVESTIGATE_ALERT, PROCESS_DOCUMENT, create_celery
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -28,6 +28,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     celery = create_celery(settings)
     app.state.enqueue_document = lambda document_id: celery.send_task(
         PROCESS_DOCUMENT, args=[str(document_id)]
+    )
+    app.state.enqueue_investigation = lambda investigation_id: celery.send_task(
+        INVESTIGATE_ALERT, args=[str(investigation_id)]
     )
     app.middleware("http")(limit_upload_size)
     app.add_exception_handler(RequestValidationError, validation_error_handler)

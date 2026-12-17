@@ -56,6 +56,17 @@ cd backend
 .venv/bin/python -m app.cli.send_test_alert
 ```
 
+## Agente
+
+Cada alerta nueva se investiga en segundo plano (hace falta el worker). El agente consulta los manuales, el estado del servicio y las alertas anteriores, y termina proponiendo una acción o indicando que no hay una respaldada. No ejecuta nada.
+
+- Las acciones salen de una lista cerrada y siempre apuntan al servicio de la alerta.
+- Sin una cita de un manual no hay propuesta.
+- Máximo 6 pasos por investigación y 50 investigaciones al día.
+- El estado del servicio es simulado.
+
+El recorrido completo se consulta en `GET /alerts/{id}/investigations`.
+
 ## Pruebas
 
 Necesitan los servicios locales en marcha. Usan una base de datos aparte (`triage_test`).

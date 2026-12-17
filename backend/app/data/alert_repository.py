@@ -18,3 +18,10 @@ def get_by_origin(session: Session, source: str, external_id: str) -> Alert | No
 def list_recent(session: Session, limit: int, offset: int) -> list[Alert]:
     query = select(Alert).order_by(Alert.created_at.desc()).limit(limit).offset(offset)
     return list(session.scalars(query))
+
+
+def list_for_service(session: Session, service: str, limit: int) -> list[Alert]:
+    query = (
+        select(Alert).where(Alert.service == service).order_by(Alert.created_at.desc()).limit(limit)
+    )
+    return list(session.scalars(query))

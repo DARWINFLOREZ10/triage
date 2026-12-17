@@ -3,7 +3,13 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.data.models import DocumentStatus, MessageRole, Role, Severity
+from app.data.models import (
+    DocumentStatus,
+    InvestigationStatus,
+    MessageRole,
+    Role,
+    Severity,
+)
 
 MIN_PASSWORD_LENGTH = 12
 MAX_PASSWORD_LENGTH = 128
@@ -88,4 +94,19 @@ class AlertOut(BaseModel):
     description: str
     severity: Severity
     service: str
+    created_at: datetime
+
+
+class InvestigationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    alert_id: UUID
+    status: InvestigationStatus
+    action: str | None
+    target: str | None
+    reason: str | None
+    sources: list[dict]
+    steps: list[dict]
+    error: str | None
     created_at: datetime

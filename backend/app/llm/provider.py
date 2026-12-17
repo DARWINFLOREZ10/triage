@@ -1,6 +1,6 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 
 class TransientLLMError(Exception):
@@ -17,6 +17,26 @@ class Usage:
     output_tokens: int | None = None
 
 
+@dataclass(frozen=True)
+class ToolSpec:
+    name: str
+    description: str
+    parameters: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class ToolCall:
+    name: str
+    arguments: dict[str, Any]
+    id: str | None = None
+
+
+class AgentSession(Protocol):
+    def next_calls(self, results: list[dict] | None, usage: Usage) -> list[ToolCall]:
+        """Entrega los resultados anteriores y devuelve las herramientas que pide el modelo."""
+        ...
+
+
 class LLMProvider(Protocol):
     embedding_model: str
     generation_model: str
@@ -28,3 +48,5 @@ class LLMProvider(Protocol):
     def stream_answer(self, system: str, prompt: str, usage: Usage) -> Iterator[str]:
         """Entrega el texto por partes y completa `usage` al avanzar."""
         ...
+
+    def start_agent(self, system: str, task: str, tools: list[ToolSpec]) -> AgentSession: ...
