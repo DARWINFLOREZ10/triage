@@ -1,6 +1,6 @@
 from contextlib import contextmanager
 
-import httpx
+import httpx2
 from google.genai import errors
 
 from app.llm.provider import PermanentLLMError, TransientLLMError
@@ -15,5 +15,5 @@ def translated_errors():
         temporary = error.code == 429 or error.code >= 500
         failure = TransientLLMError if temporary else PermanentLLMError
         raise failure(f"Gemini respondió con el código {error.code}") from error
-    except httpx.HTTPError as error:
+    except httpx2.HTTPError as error:
         raise TransientLLMError("No se pudo conectar con Gemini") from error
