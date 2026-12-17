@@ -4,7 +4,7 @@ Asistente de respuesta a incidentes. Recibe una alerta, busca en manuales y caso
 
 ## Estado
 
-En construcción. Por ahora incluye la base del servidor y los servicios locales.
+En construcción. Incluye usuarios con roles (administrador y operador), inicio de sesión y servicios locales.
 
 ## Requisitos
 
@@ -15,17 +15,23 @@ En construcción. Por ahora incluye la base del servidor y los servicios locales
 
 ```bash
 cp .env.example .env    # completar los valores
-docker compose up -d
+docker compose up -d    # PostgreSQL en 5433 y Redis en 6380
 ```
 
 ```bash
 cd backend
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/uvicorn app.main:app --reload
+.venv/bin/alembic upgrade head
+.venv/bin/python -m app.cli.create_admin
+.venv/bin/uvicorn app.main:create_app --factory --reload
 ```
 
+Para ver la documentación de la API en `/docs`, usar `APP_ENV=development`.
+
 ## Pruebas
+
+Necesitan los servicios locales en marcha. Usan una base de datos aparte (`triage_test`).
 
 ```bash
 cd backend
