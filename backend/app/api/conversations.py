@@ -10,6 +10,7 @@ from app.api.dependencies import CurrentUser, DbDep, SettingsDep
 from app.api.schemas import ConversationOut, MessageOut, Question
 from app.core.rate_limit import AttemptLimiter
 from app.data import conversation_repository
+from app.data.models import Role
 from app.llm.provider import PermanentLLMError
 from app.services import chat_service
 
@@ -23,6 +24,13 @@ def limit_questions(request: Request, user: CurrentUser, settings: SettingsDep) 
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS, "Demasiadas preguntas. Espera un minuto."
         )
+    if user.role == Role.GUEST:
+        # Tope compartido para que la demo no agote la cuota.
+        daily = AttemptLimiter(request.app.state.redis, settings.guest_questions_per_day, 86400)
+        if not daily.allow("chat:guests"):
+            raise HTTPException(
+                status.HTTP_429_TOO_MANY_REQUESTS, "La demo alcanzó su límite de hoy."
+            )
 
 
 def to_server_sent_events(events: Iterator[tuple[str, dict]]) -> Iterator[str]:

@@ -6,6 +6,7 @@ from app.api import (
     alerts,
     auth,
     conversations,
+    demo,
     documents,
     health,
     investigations,
@@ -52,6 +53,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.middleware("http")(limit_upload_size)
     app.add_exception_handler(RequestValidationError, validation_error_handler)
 
-    for module in (health, auth, users, documents, conversations, alerts, webhooks, investigations):
+    for module in (health, auth, users, documents, conversations, alerts, webhooks, investigations, demo):
         app.include_router(module.router)
     return app

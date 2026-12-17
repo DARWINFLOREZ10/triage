@@ -40,6 +40,15 @@ class Settings(BaseSettings):
     investigations_per_day: int = 50
     proposal_ttl_minutes: int = 30
 
+    # El acceso de invitado queda cerrado salvo que se active expresamente.
+    demo_mode: bool = False
+    guests_per_hour_per_ip: int = 5
+    guests_per_day: int = 100
+    guest_lifetime_hours: int = 24
+    guest_questions_per_day: int = 100
+    demo_incidents_per_minute: int = 3
+    demo_incidents_per_day: int = 30
+
     @property
     def database_url(self) -> URL:
         return URL.create(

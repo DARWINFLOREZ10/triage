@@ -77,6 +77,14 @@ Una propuesta se aprueba o rechaza en `POST /investigations/{id}/approve` y `/re
 - Se ejecuta como máximo una vez. Si el proceso muere a mitad, la acción queda en `executing` para revisarla a mano: es preferible a repetirla.
 - La ejecución es simulada; no se toca ningún servidor.
 
+## Demo para visitantes
+
+Con `DEMO_MODE=true`, cualquiera puede entrar sin cuenta (`POST /auth/guest`) y simular un incidente (`POST /demo/incidents`) para seguir el flujo completo.
+
+Un invitado puede preguntar, ver alertas y manuales, y decidir sobre los incidentes que genera la demo. No puede subir documentos, crear usuarios, enviar alertas propias ni aprobar acciones reservadas a administradores. Cada visitante recibe un usuario temporal y hay límites por visitante y por día.
+
+Lo que un visitante escribe en el chat se envía a Gemini.
+
 ## Evaluación
 
 Mide la búsqueda, las respuestas y las decisiones del agente con casos inventados. Usa una base aparte (`triage_eval`) y llama a Gemini, con pausas para respetar la capa gratuita.

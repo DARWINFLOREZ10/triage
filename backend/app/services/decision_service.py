@@ -4,8 +4,9 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.agent.catalog import ADMIN_ONLY, Action
-from app.data import investigation_repository
+from app.data import alert_repository, investigation_repository
 from app.data.models import Investigation, InvestigationStatus, Role, User
+from app.demo.scenarios import DEMO_SOURCE
 from app.services.expiry import expire_if_old
 from app.services.investigation_service import Enqueue
 
@@ -35,7 +36,7 @@ def approve(
     ttl_minutes: int,
 ) -> Investigation:
     investigation = _lock(session, investigation_id)
-    _check_permission(investigation, user)
+    _check_permission(session, investigation, user)
     # Repetir una aprobación solo vuelve a encolar; la ejecución no se duplica.
     if investigation.status != InvestigationStatus.APPROVED:
         _require_pending(session, investigation, ttl_minutes)
@@ -49,6 +50,7 @@ def reject(
     session: Session, investigation_id: UUID, user: User, note: str, ttl_minutes: int
 ) -> Investigation:
     investigation = _lock(session, investigation_id)
+    _check_permission(session, investigation, user)
     _require_pending(session, investigation, ttl_minutes)
     _record(investigation, InvestigationStatus.REJECTED, user, note)
     session.commit()
@@ -63,7 +65,11 @@ def _lock(session: Session, investigation_id: UUID) -> Investigation:
     return investigation
 
 
-def _check_permission(investigation: Investigation, user: User) -> None:
+def _check_permission(session: Session, investigation: Investigation, user: User) -> None:
+    if user.role == Role.GUEST:
+        alert = alert_repository.get(session, investigation.alert_id)
+        if alert.source != DEMO_SOURCE:
+            raise NotAllowed
     if investigation.action and Action(investigation.action) in ADMIN_ONLY:
         if user.role != Role.ADMIN:
             raise NotAllowed

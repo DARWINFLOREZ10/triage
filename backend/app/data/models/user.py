@@ -11,6 +11,7 @@ from app.data.database import Base
 class Role(StrEnum):
     ADMIN = "admin"
     OPERATOR = "operator"
+    GUEST = "guest"
 
 
 class User(Base):

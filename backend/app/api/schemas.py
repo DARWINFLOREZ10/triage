@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -23,7 +24,7 @@ class LoginRequest(BaseModel):
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)
-    role: Role = Role.OPERATOR
+    role: Literal[Role.ADMIN, Role.OPERATOR] = Role.OPERATOR
 
 
 class UserOut(BaseModel):

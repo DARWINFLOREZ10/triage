@@ -10,6 +10,7 @@ from app.agent import loop
 from app.agent.toolbox import TOOLS, Outcome, Toolbox
 from app.data import alert_repository, investigation_repository
 from app.data.models import Alert, Investigation, InvestigationStatus
+from app.demo.scenarios import status_for
 from app.llm.provider import LLMProvider
 from app.retrieval.search import Fragment, hybrid_search
 from app.services.expiry import expire_if_old
@@ -62,6 +63,7 @@ def run(
         alert.service,
         search=partial(_search_manuals, session_factory, provider),
         recent_alerts=partial(_recent_alerts, session_factory, alert),
+        status=status_for(alert.source, alert.external_id),
     )
     record_call = partial(
         recorded_call, session_factory, "agent_step", provider.generation_model, None

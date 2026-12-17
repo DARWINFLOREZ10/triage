@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
-from app.api.dependencies import DbDep, SettingsDep, get_current_user
+from app.api.dependencies import DbDep, SettingsDep, get_current_user, require_staff
 from app.api.schemas import AlertOut, InvestigationOut
 from app.data import alert_repository, investigation_repository
 from app.data.models import Alert
@@ -45,6 +45,7 @@ def list_investigations(alert: FoundAlert, db: DbDep):
     "/{alert_id}/investigate",
     response_model=InvestigationOut,
     status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(require_staff)],
 )
 def investigate(alert: FoundAlert, request: Request, db: DbDep, settings: SettingsDep):
     try:

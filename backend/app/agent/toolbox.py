@@ -67,8 +67,13 @@ def simulated_status(service: str) -> dict:
 
 class Toolbox:
     def __init__(
-        self, service: str, search: SearchManuals, recent_alerts: Callable[[], list[dict]]
+        self,
+        service: str,
+        search: SearchManuals,
+        recent_alerts: Callable[[], list[dict]],
+        status: dict | None = None,
     ) -> None:
+        self.status = status
         self.service = service
         self.search = search
         self.recent_alerts = recent_alerts
@@ -78,7 +83,7 @@ class Toolbox:
     def execute(self, call: ToolCall) -> dict:
         handlers = {
             "search_manuals": self._search_manuals,
-            "get_service_status": lambda _: simulated_status(self.service),
+            "get_service_status": lambda _: self.status or simulated_status(self.service),
             "list_recent_alerts": lambda _: {"alerts": self.recent_alerts()},
             "propose_action": self._propose_action,
             "no_action": self._no_action,

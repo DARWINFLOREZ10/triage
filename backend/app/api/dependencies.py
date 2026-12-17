@@ -62,3 +62,9 @@ def require_admin(user: CurrentUser) -> User:
     if user.role is not Role.ADMIN:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "No tienes permiso")
     return user
+
+
+def require_staff(user: CurrentUser) -> User:
+    if user.role == Role.GUEST:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "No disponible para invitados")
+    return user
