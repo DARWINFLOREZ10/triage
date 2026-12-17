@@ -20,6 +20,7 @@ def settings() -> Settings:
         redis_url="redis://localhost:6380/15",
         jwt_secret="secreto-solo-para-pruebas-0123456789",
         gemini_api_key="",
+        alert_webhook_secret="clave-de-alertas-solo-para-pruebas-012345",
     )
 
 
@@ -44,7 +45,7 @@ def database(settings):
 def app(settings, database):
     app = create_app(settings)
     with app.state.session_factory() as session:
-        session.execute(text("TRUNCATE users CASCADE"))
+        session.execute(text("TRUNCATE users, alerts CASCADE"))
         session.commit()
     app.state.redis.flushdb()
     return app

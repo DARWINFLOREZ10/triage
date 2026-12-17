@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     generation_model: str = "gemini-3.5-flash-lite"
     chat_questions_per_minute: int = 10
     search_limit: int = 5
+    alert_webhook_secret: SecretStr = SecretStr("")
+    alert_signature_tolerance_seconds: int = 300
+    alerts_per_minute: int = 60
 
     @property
     def database_url(self) -> URL:

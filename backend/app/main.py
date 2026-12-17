@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from redis import Redis
 
-from app.api import auth, conversations, documents, health, users
+from app.api import alerts, auth, conversations, documents, health, users, webhooks
 from app.api.errors import validation_error_handler
 from app.api.middleware import limit_upload_size
 from app.core.config import Settings, get_settings
@@ -32,6 +32,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.middleware("http")(limit_upload_size)
     app.add_exception_handler(RequestValidationError, validation_error_handler)
 
-    for module in (health, auth, users, documents, conversations):
+    for module in (health, auth, users, documents, conversations, alerts, webhooks):
         app.include_router(module.router)
     return app

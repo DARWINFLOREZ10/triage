@@ -40,6 +40,22 @@ Los manuales de `samples/` son ficticios y sirven para probar. En el plan gratui
 
 Las preguntas se envían a `POST /conversations/ask`. La respuesta llega como Server-Sent Events: varios `token` y un `done` con las fuentes.
 
+## Alertas
+
+Otros sistemas envían alertas a `POST /webhooks/alerts` con dos encabezados:
+
+- `X-Timestamp`: hora actual en segundos (Unix).
+- `X-Signature`: HMAC-SHA256 en hexadecimal de `timestamp.cuerpo`, con `ALERT_WEBHOOK_SECRET`.
+
+Se rechazan firmas con más de 5 minutos. Repetir el mismo par `source` y `external_id` no crea otra alerta.
+
+Para enviar una alerta de prueba con el servidor en marcha:
+
+```bash
+cd backend
+.venv/bin/python -m app.cli.send_test_alert
+```
+
 ## Pruebas
 
 Necesitan los servicios locales en marcha. Usan una base de datos aparte (`triage_test`).
