@@ -77,6 +77,18 @@ Una propuesta se aprueba o rechaza en `POST /investigations/{id}/approve` y `/re
 - Se ejecuta como máximo una vez. Si el proceso muere a mitad, la acción queda en `executing` para revisarla a mano: es preferible a repetirla.
 - La ejecución es simulada; no se toca ningún servidor.
 
+## Evaluación
+
+Mide la búsqueda, las respuestas y las decisiones del agente con casos inventados. Usa una base aparte (`triage_eval`) y llama a Gemini, con pausas para respetar la capa gratuita.
+
+```bash
+cd backend
+.venv/bin/python -m evals.run            # continúa donde quedó
+.venv/bin/python -m evals.run --fresh    # repite todo
+```
+
+Últimos resultados en [docs/evals.md](docs/evals.md).
+
 ## Pruebas
 
 Necesitan los servicios locales en marcha. Usan una base de datos aparte (`triage_test`).
