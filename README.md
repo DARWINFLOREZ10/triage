@@ -77,6 +77,18 @@ Una propuesta se aprueba o rechaza en `POST /investigations/{id}/approve` y `/re
 - Se ejecuta como máximo una vez. Si el proceso muere a mitad, la acción queda en `executing` para revisarla a mano: es preferible a repetirla.
 - La ejecución es simulada; no se toca ningún servidor.
 
+## Interfaz
+
+Con la API y el worker en marcha:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abre http://localhost:5173. Las peticiones a `/api` se reenvían al puerto 8000, así el navegador ve un solo origen y el servidor no necesita CORS. `npm test` ejecuta las pruebas y `npm run build` genera los archivos estáticos.
+
 ## Demo para visitantes
 
 Con `DEMO_MODE=true`, cualquiera puede entrar sin cuenta (`POST /auth/guest`) y simular un incidente (`POST /demo/incidents`) para seguir el flujo completo.
