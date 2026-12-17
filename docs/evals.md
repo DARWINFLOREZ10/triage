@@ -2,11 +2,11 @@
 
 Run on 2026-12-17 with `gemini-3.5-flash-lite` and `gemini-embedding-001`.
 
-Cases run: 43/43 questions and 14/20 alerts (incomplete: the quota ran out).
+Cases run: 43/43 questions and 15/20 alerts (incomplete: the quota ran out).
 
 | Metric | Easy | Hard | Total |
 |---|---|---|---|
-| Questions / alerts | 23 / 11 | 20 / 3 | 43 / 14 |
+| Questions / alerts | 23 / 11 | 20 / 4 | 43 / 15 |
 | Right runbook ranked first | 100% | 65% | 83% |
 | Right runbook in the top 5 | 100% | 94% | 97% |
 | MRR | 1.00 | 0.75 | 0.88 |

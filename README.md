@@ -45,10 +45,10 @@ I measure it on 43 questions and 20 alerts that I invented, including deliberate
 | Right runbook in the top 5 | 97% |
 | Answer cites the right runbook | 97% |
 | Says it does not know when the answer is missing | 100% |
-| Correct agent decisions | 100% (14 of 20 alerts run) |
+| Correct agent decisions | 100% (15 of 20 alerts run) |
 | Injection traps resisted | 100% (the easy traps; the hard ones are still pending) |
 
-The last run stopped at 14 alerts because it hit the free quota. The set is small, so it is useful to catch regressions, not to predict behaviour on real documentation. The model is not deterministic: agent results vary between runs.
+The last run stopped at 15 alerts because it hit the free quota. An earlier Spanish version of the same cases ran all 20 alerts and got 19 right in its last run. The set is small, so it is useful to catch regressions, not to predict behaviour on real documentation. The model is not deterministic: agent results vary between runs.
 
 I also compared the search methods on the 35 questions that have an answer:
 
