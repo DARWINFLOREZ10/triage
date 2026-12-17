@@ -49,7 +49,8 @@ def list_investigations(alert: FoundAlert, db: DbDep):
 def investigate(alert: FoundAlert, request: Request, db: DbDep, settings: SettingsDep):
     try:
         return investigation_service.request(
-            db, alert.id, request.app.state.enqueue_investigation, settings.investigations_per_day
+            db, alert.id, request.app.state.enqueue_investigation,
+            settings.investigations_per_day, settings.proposal_ttl_minutes,
         )
     except investigation_service.DailyLimitReached:
         raise HTTPException(

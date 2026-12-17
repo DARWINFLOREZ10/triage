@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from datetime import UTC, datetime
 from functools import partial
 from uuid import UUID
 
@@ -11,6 +12,7 @@ from app.data import alert_repository, investigation_repository
 from app.data.models import Alert, Investigation, InvestigationStatus
 from app.llm.provider import LLMProvider
 from app.retrieval.search import Fragment, hybrid_search
+from app.services.expiry import expire_if_old
 from app.services.llm_log import recorded_call
 
 Enqueue = Callable[[UUID], None]
@@ -25,11 +27,12 @@ class DailyLimitReached(Exception):
 
 
 def request(
-    session: Session, alert_id: UUID, enqueue: Enqueue, daily_limit: int
+    session: Session, alert_id: UUID, enqueue: Enqueue, daily_limit: int, ttl_minutes: int
 ) -> Investigation:
-    """Crea una investigación o vuelve a encolar la que sigue pendiente."""
-    investigation = investigation_repository.get_active(session, alert_id)
-    if investigation is None:
+    """Crea una investigación, salvo que la alerta ya tenga una sin cerrar."""
+    investigation = investigation_repository.get_open(session, alert_id)
+    if investigation is None or expire_if_old(investigation, ttl_minutes):
+        session.commit()
         if investigation_repository.count_last_day(session) >= daily_limit:
             raise DailyLimitReached
         investigation = Investigation(alert_id=alert_id)
@@ -38,7 +41,7 @@ def request(
             session.commit()
         except IntegrityError:
             session.rollback()
-            return investigation_repository.get_active(session, alert_id)
+            return investigation_repository.get_open(session, alert_id)
     if investigation.status == InvestigationStatus.PENDING:
         enqueue(investigation.id)
     return investigation
@@ -122,6 +125,7 @@ def _save(
             InvestigationStatus.PROPOSED if outcome.action else InvestigationStatus.NO_ACTION
         )
         investigation.action = outcome.action
+        investigation.proposed_at = datetime.now(UTC) if outcome.action else None
         # El destino sale de la alerta, nunca de lo que diga el modelo.
         investigation.target = alert.service if outcome.action else None
         investigation.reason = outcome.reason

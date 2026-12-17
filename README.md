@@ -67,6 +67,16 @@ Cada alerta nueva se investiga en segundo plano (hace falta el worker). El agent
 
 El recorrido completo se consulta en `GET /alerts/{id}/investigations`.
 
+## Aprobación y ejecución
+
+Una propuesta se aprueba o rechaza en `POST /investigations/{id}/approve` y `/reject`.
+
+- Caduca a los 30 minutos.
+- Volver de versión y ampliar disco requieren un administrador.
+- Queda registrado quién decidió, cuándo y con qué comentario.
+- Se ejecuta como máximo una vez. Si el proceso muere a mitad, la acción queda en `executing` para revisarla a mano: es preferible a repetirla.
+- La ejecución es simulada; no se toca ningún servidor.
+
 ## Pruebas
 
 Necesitan los servicios locales en marcha. Usan una base de datos aparte (`triage_test`).

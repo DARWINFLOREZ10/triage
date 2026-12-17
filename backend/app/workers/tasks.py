@@ -8,8 +8,8 @@ from app.core.config import get_settings
 from app.data.database import create_session_factory
 from app.llm.factory import create_provider
 from app.llm.provider import LLMProvider, PermanentLLMError, TransientLLMError
-from app.services import ingestion_service, investigation_service
-from app.workers.celery_app import INVESTIGATE_ALERT, PROCESS_DOCUMENT
+from app.services import execution_service, ingestion_service, investigation_service
+from app.workers.celery_app import EXECUTE_ACTION, INVESTIGATE_ALERT, PROCESS_DOCUMENT
 
 MAX_RETRIES = 5
 
@@ -59,3 +59,9 @@ def investigate_alert(task, investigation_id: str) -> None:
         investigation_service.run,
         investigation_service.mark_failed,
     )
+
+
+@shared_task(name=EXECUTE_ACTION)
+def execute_action(investigation_id: str) -> None:
+    # Sin reintentos: repetir una acción es peor que dejarla marcada como fallida.
+    execution_service.run(session_factory(), UUID(investigation_id))

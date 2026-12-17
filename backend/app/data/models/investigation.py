@@ -15,6 +15,12 @@ class InvestigationStatus(StrEnum):
     PROPOSED = "proposed"
     NO_ACTION = "no_action"
     FAILED = "failed"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    EXPIRED = "expired"
+    EXECUTING = "executing"
+    EXECUTED = "executed"
+    EXECUTION_FAILED = "execution_failed"
 
 
 class Investigation(Base):
@@ -46,6 +52,12 @@ class Investigation(Base):
     sources: Mapped[list[dict]] = mapped_column(JSONB, default=list)
     steps: Mapped[list[dict]] = mapped_column(JSONB, default=list)
     error: Mapped[str | None] = mapped_column(String(255))
+    proposed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decided_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decision_note: Mapped[str | None] = mapped_column(String(500))
+    executed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    execution_result: Mapped[str | None] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

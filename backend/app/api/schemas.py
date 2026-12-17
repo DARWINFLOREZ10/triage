@@ -110,3 +110,15 @@ class InvestigationOut(BaseModel):
     steps: list[dict]
     error: str | None
     created_at: datetime
+    proposed_at: datetime | None
+    decided_by: UUID | None
+    decided_at: datetime | None
+    decision_note: str | None
+    executed_at: datetime | None
+    execution_result: str | None
+
+
+class Decision(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    note: str = Field(default="", max_length=500)

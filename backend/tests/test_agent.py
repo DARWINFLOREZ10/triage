@@ -44,7 +44,7 @@ def investigate(app, alert):
     def investigate(*turns: list[ToolCall]):
         provider = FakeProvider(script=list(turns))
         with app.state.session_factory() as session:
-            investigation = investigation_service.request(session, alert.id, lambda _: None, 50)
+            investigation = investigation_service.request(session, alert.id, lambda _: None, 50, 30)
         investigation_service.run(app.state.session_factory, investigation.id, provider)
         with app.state.session_factory() as session:
             return investigation_repository.get(session, investigation.id), provider
@@ -100,14 +100,14 @@ def test_finished_investigations_are_not_run_again(app, manual, investigate):
 def test_one_active_investigation_per_alert_and_a_daily_limit(app, alert):
     queued = []
     with app.state.session_factory() as session:
-        first = investigation_service.request(session, alert.id, queued.append, 1)
-        second = investigation_service.request(session, alert.id, queued.append, 1)
+        first = investigation_service.request(session, alert.id, queued.append, 1, 30)
+        second = investigation_service.request(session, alert.id, queued.append, 1, 30)
     investigation_service.mark_failed(app.state.session_factory, first.id, "fallo")
 
     assert first.id == second.id
     with app.state.session_factory() as session:
         with pytest.raises(investigation_service.DailyLimitReached):
-            investigation_service.request(session, alert.id, queued.append, 1)
+            investigation_service.request(session, alert.id, queued.append, 1, 30)
 
 
 def test_investigation_can_be_requested_and_read(app, client, alert, make_user, log_in):

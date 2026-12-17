@@ -65,7 +65,8 @@ def receive_alert(
         return alert
     try:
         investigation_service.request(
-            db, alert.id, request.app.state.enqueue_investigation, settings.investigations_per_day
+            db, alert.id, request.app.state.enqueue_investigation,
+            settings.investigations_per_day, settings.proposal_ttl_minutes,
         )
     except (investigation_service.DailyLimitReached, OperationalError):
         # La alerta queda guardada y se puede investigar más tarde.

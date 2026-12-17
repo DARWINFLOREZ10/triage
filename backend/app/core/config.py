@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     alert_signature_tolerance_seconds: int = 300
     alerts_per_minute: int = 60
     investigations_per_day: int = 50
+    proposal_ttl_minutes: int = 30
 
     @property
     def database_url(self) -> URL:

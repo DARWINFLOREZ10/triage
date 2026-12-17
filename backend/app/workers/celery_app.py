@@ -4,6 +4,7 @@ from app.core.config import Settings
 
 PROCESS_DOCUMENT = "documents.process"
 INVESTIGATE_ALERT = "alerts.investigate"
+EXECUTE_ACTION = "actions.execute"
 
 
 def create_celery(settings: Settings) -> Celery:

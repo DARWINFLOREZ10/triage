@@ -9,6 +9,9 @@ class Action(StrEnum):
     EXPAND_DISK = "expand_disk"
 
 
+# Cambian código o infraestructura y son difíciles de revertir.
+ADMIN_ONLY = {Action.ROLLBACK_DEPLOY, Action.EXPAND_DISK}
+
 DESCRIPTIONS = {
     Action.RESTART_WORKERS: "Reiniciar los workers del servicio",
     Action.RESTART_SERVICE: "Reiniciar el servicio",

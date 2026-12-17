@@ -45,6 +45,7 @@ def database(settings):
 def app(settings, database):
     app = create_app(settings)
     app.state.enqueue_investigation = lambda _: None
+    app.state.enqueue_execution = lambda _: None
     with app.state.session_factory() as session:
         session.execute(text("TRUNCATE users, alerts CASCADE"))
         session.commit()
