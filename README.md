@@ -4,7 +4,7 @@ Asistente de respuesta a incidentes. Recibe una alerta, busca en manuales y caso
 
 ## Estado
 
-En construcción. Incluye usuarios con roles (administrador y operador), inicio de sesión y servicios locales.
+En construcción. Incluye usuarios con roles (administrador y operador), inicio de sesión y carga de documentos (PDF, DOCX, TXT y Markdown, hasta 5 MB) procesados en segundo plano.
 
 ## Requisitos
 
@@ -28,6 +28,15 @@ python3 -m venv .venv
 ```
 
 Para ver la documentación de la API en `/docs`, usar `APP_ENV=development`.
+
+El procesamiento de documentos corre en otra terminal y necesita `GEMINI_API_KEY`:
+
+```bash
+cd backend
+.venv/bin/celery -A app.workers.main:celery worker --loglevel=info --concurrency=2
+```
+
+Los manuales de `samples/` son ficticios y sirven para probar. En el plan gratuito de Gemini, Google puede usar lo que se envía: no subir documentos reales.
 
 ## Pruebas
 

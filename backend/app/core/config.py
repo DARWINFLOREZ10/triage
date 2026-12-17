@@ -26,6 +26,11 @@ class Settings(BaseSettings):
     session_minutes: int = 60
     login_max_attempts: int = 5
     login_window_seconds: int = 900
+    api_requests_per_minute: int = 120
+
+    gemini_api_key: SecretStr = SecretStr("")
+    embedding_model: str = "gemini-embedding-001"
+    max_upload_bytes: int = 5 * 1024 * 1024
 
     @property
     def database_url(self) -> URL:

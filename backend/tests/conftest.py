@@ -19,6 +19,7 @@ def settings() -> Settings:
         postgres_db="triage_test",
         redis_url="redis://localhost:6380/15",
         jwt_secret="secreto-solo-para-pruebas-0123456789",
+        gemini_api_key="",
     )
 
 
@@ -43,7 +44,7 @@ def database(settings):
 def app(settings, database):
     app = create_app(settings)
     with app.state.session_factory() as session:
-        session.execute(text("TRUNCATE users"))
+        session.execute(text("TRUNCATE users CASCADE"))
         session.commit()
     app.state.redis.flushdb()
     return app

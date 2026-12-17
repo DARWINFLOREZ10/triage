@@ -1,8 +1,9 @@
+from datetime import datetime
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.data.models import Role
+from app.data.models import DocumentStatus, Role
 
 MIN_PASSWORD_LENGTH = 12
 MAX_PASSWORD_LENGTH = 128
@@ -25,3 +26,18 @@ class UserOut(BaseModel):
     id: UUID
     email: str
     role: Role
+
+
+class DocumentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    filename: str
+    size_bytes: int
+    status: DocumentStatus
+    error: str | None
+    created_at: datetime
+
+
+class DocumentDetail(DocumentOut):
+    chunk_count: int

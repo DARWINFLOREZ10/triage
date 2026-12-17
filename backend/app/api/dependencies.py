@@ -34,12 +34,24 @@ DbDep = Annotated[Session, Depends(get_db)]
 LimiterDep = Annotated[AttemptLimiter, Depends(get_login_limiter)]
 
 
-def get_current_user(request: Request, db: DbDep, settings: SettingsDep) -> User:
+def get_request_limiter(request: Request) -> AttemptLimiter:
+    settings = get_app_settings(request)
+    return AttemptLimiter(request.app.state.redis, settings.api_requests_per_minute, 60)
+
+
+def get_current_user(
+    request: Request,
+    db: DbDep,
+    settings: SettingsDep,
+    limiter: Annotated[AttemptLimiter, Depends(get_request_limiter)],
+) -> User:
     token = request.cookies.get(SESSION_COOKIE, "")
     user_id = read_session_token(token, settings.jwt_secret.get_secret_value())
     user = user_repository.get_by_id(db, user_id) if user_id else None
     if user is None or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sesión no válida")
+    if not limiter.allow(f"api:{user.id}"):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Demasiadas peticiones")
     return user
 
 
