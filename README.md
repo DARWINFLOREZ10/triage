@@ -127,7 +127,7 @@ cd backend && .venv/bin/python -m evals.run --fresh
 
 ## Deployment
 
-`Dockerfile` builds one image with the interface, the API and the worker. `render.yaml` describes it for Render's free plan, with PostgreSQL on Neon.
+`Dockerfile` builds one image with the interface, the API, the worker and Redis. If `REDIS_URL` is not set, `start.sh` runs Redis inside the container, because Render allows one free Key Value instance per workspace. `render.yaml` describes it for Render's free plan, with PostgreSQL on Neon.
 
 1. Create a Neon project and note host, user, password and database.
 2. In Render, create a Blueprint from this repository and enter those values and `GEMINI_API_KEY`.
@@ -141,6 +141,7 @@ The Gemini terms require a paid plan to offer an app to users in the European Ec
 
 What I know is missing:
 
+- In the deployed demo the queue lives in memory: a restart or sleep drops pending jobs and resets the rate limit counters.
 - Actions and service status are simulated; there are no real servers behind it.
 - Small evaluation set with invented data.
 - Guests share the demo incidents and can decide on each other's.
