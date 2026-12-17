@@ -14,7 +14,9 @@ async def limit_body_size(request: Request, call_next):
         if "transfer-encoding" in request.headers or (length and not length.isdecimal()):
             return JSONResponse({"detail": "Falta Content-Length"}, status.HTTP_411_LENGTH_REQUIRED)
         limit = MAX_BODY_BYTES
-        if request.url.path == "/documents":
+        # Publicada bajo un prefijo, la ruta llega con él por delante.
+        path = request.url.path.removeprefix(request.scope.get("root_path", ""))
+        if path == "/documents":
             limit = request.app.state.settings.max_upload_bytes + MULTIPART_OVERHEAD
         if int(length or 0) > limit:
             return JSONResponse(

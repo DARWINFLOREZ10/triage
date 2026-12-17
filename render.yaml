@@ -1,0 +1,44 @@
+# Todo en planes gratuitos. Los valores con "sync: false" se escriben en el panel de Render.
+services:
+  - type: web
+    name: triage
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      - key: POSTGRES_SSLMODE
+        value: verify-full
+      - key: POSTGRES_PORT
+        value: "5432"
+      - key: POSTGRES_HOST
+        sync: false
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: POSTGRES_DB
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ALERT_WEBHOOK_SECRET
+        generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: triage-redis
+          property: connectionString
+
+  - type: keyvalue
+    name: triage-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+    # Sin acceso desde internet: solo los servicios propios.
+    ipAllowList: []
