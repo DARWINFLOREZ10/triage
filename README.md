@@ -1,5 +1,9 @@
 # Triage
 
+[![CI](https://github.com/DARWINFLOREZ10/triage/actions/workflows/ci.yml/badge.svg)](https://github.com/DARWINFLOREZ10/triage/actions/workflows/ci.yml)
+
+**[Live demo](https://triage-kmmm.onrender.com)**: choose *Try it as a guest*, no sign-up. It runs on a free plan, so the first load can take about a minute.
+
 Triage is an incident-response assistant I built. It receives an alert, searches the runbooks, proposes an action with its source, and runs it only after a person approves. Infrastructure actions are simulated.
 
 ![An investigated alert waiting for approval](docs/img/incident.jpg)
